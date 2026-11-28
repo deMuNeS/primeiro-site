@@ -1,20 +1,21 @@
 /* =========================================================
    AURORA | style.css
-   Organização: 1) tokens  2) base  3) topo  4) hero  5) botão
+   Organização: 1) tokens  2) base  3) topo  4) palco/foto
+                5) textos  6) botão  7) animações  8) responsivo
    ========================================================= */
 
 /* ---------- 1) TOKENS (variáveis) ----------
    Em vez de repetir cores e medidas pelo arquivo, guardamos
    tudo aqui. Mudou a cor? Muda em UM lugar só. */
 :root {
-  /* Cores (nomes dizem o PAPEL da cor, não o valor) */
-  --color-bg:          #F2E6DE;  /* creme rosado, fundo geral */
-  --color-bg-sage:     #DDE2D3;  /* verde sálvia suave, fim do degradê */
-  --color-surface:     #FBF6F1;  /* branco quente: campo de busca */
-  --color-ink:         #3B2F2B;  /* marrom escuro: textos e botão */
-  --color-ink-muted:   #5C4B46;  /* texto secundário (contraste 4.5:1+) */
-  --color-blush:       #E9CDC3;  /* rosa pastel: topo da forma */
-  --color-blush-deep:  #D9B5A9;  /* rosa pastel mais escuro: base da forma */
+  /* Cores: nomes dizem o PAPEL da cor, não o valor.
+     As "photo-*" foram medidas do fundo da própria foto. */
+  --color-cream:       #FBF6F1;  /* branco quente: textos sobre a foto */
+  --color-ink:         #3B2F2B;  /* marrom escuro: textos sobre vidro claro */
+  --color-ink-muted:   #5C4B46;
+  --color-photo-edge:  #905E42;  /* fundo da foto nas pontas (vinheta) */
+  --color-photo-mid:   #C7957A;  /* fundo da foto no meio */
+  --color-scrim:       45, 33, 29; /* marrom bem escuro (R, G, B) para sombras suaves */
 
   /* Fontes */
   --font-display: "Cormorant", Georgia, serif;
@@ -25,9 +26,17 @@
   --space-2: 1rem;     /* 16px */
   --space-3: 1.5rem;   /* 24px */
   --space-4: 2rem;     /* 32px */
-  --space-6: 3rem;     /* 48px */
 
   --radius: 10px;
+
+  /* Movimento: um conjunto único de tempos e curvas deixa tudo
+     com o mesmo "ritmo". Curva ease-out = começa rápido, termina suave. */
+  --ease-out:  cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur-fast:  250ms;   /* hover, botões */
+  --dur-slow:  1000ms;  /* entrada dos textos */
+
+  /* Quanto da foto aparece na primeira tela (0.6 = 60%) */
+  --visible: 0.6;
 }
 
 /* ---------- 2) BASE ---------- */
@@ -40,9 +49,8 @@ body {
   font-family: var(--font-body);
   font-size: 1rem;            /* 16px: tamanho base legível */
   line-height: 1.5;
-  color: var(--color-ink);
-  background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-blush) 55%, var(--color-bg-sage) 100%);
-  background-attachment: fixed;
+  color: var(--color-cream);
+  background: var(--color-photo-mid);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -50,8 +58,9 @@ a { color: inherit; text-decoration: none; }
 
 /* Foco visível: quem navega com Tab precisa ver onde está */
 :focus-visible {
-  outline: 2px solid var(--color-ink);
+  outline: 2px solid var(--color-cream);
   outline-offset: 3px;
+  box-shadow: 0 0 0 5px rgba(var(--color-scrim), 0.55);
 }
 
 /* Esconde na tela, mas leitores de tela ainda leem */
@@ -64,12 +73,12 @@ a { color: inherit; text-decoration: none; }
 }
 
 .skip-link {
-  position: absolute;
+  position: fixed;
   left: var(--space-2);
   top: -4rem;                 /* escondido acima da tela */
   padding: var(--space-1) var(--space-2);
   background: var(--color-ink);
-  color: var(--color-surface);
+  color: var(--color-cream);
   border-radius: var(--radius);
   z-index: 100;
 }
@@ -77,14 +86,16 @@ a { color: inherit; text-decoration: none; }
 
 /* ---------- 3) BARRA DO TOPO ---------- */
 .topbar {
-  position: absolute;         /* flutua sobre o hero */
+  position: fixed;            /* fixa na tela: fica visível o tempo todo */
   inset: 0 0 auto 0;          /* top/left/right = 0 */
   z-index: 10;
   display: flex;
   justify-content: space-between;  /* um grupo na esquerda, outro na direita */
   align-items: center;
   padding: var(--space-2);
+  pointer-events: none;       /* o vazio entre os botões não bloqueia cliques... */
 }
+.topbar > * { pointer-events: auto; }   /* ...mas os botões continuam clicáveis */
 
 .topbar__group {
   display: flex;
@@ -92,17 +103,34 @@ a { color: inherit; text-decoration: none; }
   gap: var(--space-1);
 }
 
+/* Efeito vidro fosco: fundo claro translúcido + desfoque do que está atrás */
+.glass {
+  background: rgba(251, 246, 241, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius);
+  color: var(--color-ink);
+  transition: background-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+/* Se o navegador não suportar o desfoque, usamos um fundo mais sólido para manter o contraste */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgba(251, 246, 241, 0.92); }
+}
+
 .topbar__link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;           /* alvo de toque confortável */
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-2);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.topbar__link:hover { text-decoration: underline; text-underline-offset: 6px; }
+.topbar__link:hover { background: rgba(251, 246, 241, 0.88); transform: translateY(-1px); }
+.topbar__link:active { transform: translateY(0); }
 
 /* Campo de busca: ~15% da largura da tela, com mínimo e máximo */
 .search {
@@ -114,10 +142,8 @@ a { color: inherit; text-decoration: none; }
   max-width: 16rem;
   height: 44px;
   padding: 0 var(--space-2);
-  background: var(--color-surface);
-  border-radius: var(--radius);
-  color: var(--color-ink);
 }
+.search:hover, .search:focus-within { background: rgba(251, 246, 241, 0.88); }
 .search__icon { flex-shrink: 0; }
 .search__input {
   width: 100%;
@@ -129,19 +155,92 @@ a { color: inherit; text-decoration: none; }
   color: inherit;
 }
 .search__input::placeholder { color: var(--color-ink-muted); }
-.search__input:focus-visible { outline: none; }          /* o contorno vai para o campo todo: */
-.search:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.search__input:focus-visible { outline: none; box-shadow: none; }  /* o contorno vai para o campo todo: */
+.search:focus-within { outline: 2px solid var(--color-cream); outline-offset: 3px; box-shadow: 0 0 0 5px rgba(var(--color-scrim), 0.55); }
 
-/* ---------- 4) HERO (primeira tela) ---------- */
-.hero {
+/* ---------- 4) PALCO E FOTO ----------
+   Truque principal: o palco é MAIS ALTO que a tela.
+   Se a tela mostra 60% da foto, a foto tem 100% ÷ 0,6 ≈ 167% da altura da tela.
+   Os outros 40% aparecem conforme você rola. */
+.stage {
+  --stage-h: calc(100vh / var(--visible));            /* fallback p/ navegadores antigos */
+  --stage-h: calc(100svh / var(--visible));           /* svh = altura "pequena" do celular, não pula */
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;         /* dvh = altura real no celular (barra do navegador) */
-  overflow: hidden;           /* nada vaza para os lados */
+  height: var(--stage-h);
+  /* Preenche as laterais com as cores do fundo da foto (vinheta: escuro, claro, escuro) */
+  background: linear-gradient(180deg,
+    var(--color-photo-edge) 0%,
+    var(--color-photo-mid) 40%,
+    var(--color-photo-mid) 60%,
+    var(--color-photo-edge) 100%);
 }
 
+/* A foto mantém a proporção 2:3. Em tela larga fica centralizada e as laterais
+   são preenchidas pelo degradê. Em tela estreita (celular) ela preenche a largura. */
+.stage__photo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(100%, calc(var(--stage-h) * 2 / 3));
+  height: 100%;
+  transform: translateX(-50%);
+  overflow: hidden;
+}
+.stage__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+/* Em telas largas, as bordas da foto se dissolvem no fundo (sem "linha" de corte) */
+@media (min-aspect-ratio: 10/9) {
+  .stage__photo {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+  }
+}
+
+/* Camada fixa: tem a altura da tela e "gruda" no topo enquanto o palco rola por baixo.
+   Quando o palco acaba (fim da foto), ela vai embora junto. */
+.stage__overlay {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;   /* título em cima, texto embaixo */
+  z-index: 2;
+  pointer-events: none;
+}
+.stage__overlay > * { position: relative; z-index: 1; }
+.stage__overlay a { pointer-events: auto; }
+
+/* Sombras bem suaves em cima e embaixo: garantem que o texto claro
+   seja legível em qualquer parte da foto que passe por trás. */
+.stage__overlay::before,
+.stage__overlay::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.stage__overlay::before {
+  top: 0; height: 45%;
+  background: linear-gradient(to bottom, rgba(var(--color-scrim), 0.32), rgba(var(--color-scrim), 0));
+}
+.stage__overlay::after {
+  bottom: 0; height: 60%;
+  background: linear-gradient(to top, rgba(var(--color-scrim), 0.6), rgba(var(--color-scrim), 0));
+}
+
+/* ---------- 5) TEXTOS ---------- */
+
 /* O nome gigante da marca. 22vw = 22% da largura da tela. */
-.hero__wordmark {
+.wordmark {
   margin: 0;
   padding-top: 4.5rem;        /* espaço para a barra do topo */
   text-align: center;
@@ -151,54 +250,28 @@ a { color: inherit; text-decoration: none; }
   line-height: 0.85;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: var(--color-ink);
+  color: var(--color-cream);
 }
 
-.hero__kicker {
+.kicker {
   margin: var(--space-2) var(--space-2) 0 0;
   text-align: right;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 1.25rem;
-  color: var(--color-ink-muted);
+  font-size: 1.375rem;
+  color: var(--color-cream);
 }
 
-/* Forma em arco, onde vai a foto da modelo. Fica colada no chão do hero. */
-.hero__figure {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);   /* centraliza horizontalmente */
-  width: min(44vw, 34rem);
-  height: 58%;
-  min-width: 17rem;
-  border-radius: 999px 999px 0 0; /* topo arredondado = arco */
-  background: linear-gradient(180deg, var(--color-blush) 0%, var(--color-blush-deep) 100%);
-  display: flex;
-  justify-content: center;
-  padding-top: var(--space-4);
-}
-.hero__figure-label {
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
-
-/* Texto + botão, centralizados na parte de baixo, por cima do arco */
-.hero__content {
-  position: absolute;
-  bottom: var(--space-4);
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100% - 2rem, 34rem);
+/* Texto + botão, centralizados na parte de baixo */
+.stage__bottom {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  padding: 0 var(--space-2) var(--space-4);
 }
 
-.hero__tagline {
+.tagline {
   margin: 0;
   font-family: var(--font-display);
   font-style: italic;
@@ -207,48 +280,109 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.1;
 }
 
-.hero__text {
+.lead {
   margin: var(--space-1) 0 var(--space-3);
-  font-size: 0.9375rem;
-  color: var(--color-ink-muted);
   max-width: 28rem;           /* linhas curtas leem melhor */
+  font-size: 0.9375rem;
 }
 
-.hero__note {
+.note {
   margin: var(--space-2) 0 0;
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-ink-muted);
 }
 
-/* ---------- 5) BOTÃO ---------- */
+/* ---------- 6) BOTÃO ---------- */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-1);
   min-height: 48px;
   padding: 0 var(--space-4);
-  background: var(--color-ink);
-  color: var(--color-surface);
+  background: var(--color-cream);
+  color: var(--color-ink);
   border-radius: var(--radius);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-fast) var(--ease-out);
 }
-.button:hover { background: #54443F; }
+.button:hover {
+  background: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(var(--color-scrim), 0.55);
+}
+.button:active { transform: translateY(0); box-shadow: none; }
 
-/* ---------- RESPONSIVO ----------
-   Mobile-first seria o ideal, mas aqui ajustamos o essencial no celular. */
+.button__arrow { transition: transform var(--dur-fast) var(--ease-out); }
+.button:hover .button__arrow { transform: translateX(4px); }
+
+/* ---------- 7) ANIMAÇÕES ----------
+   @keyframes descreve o "de → para". A propriedade animation aplica.
+   "both" = aplica o estado inicial antes de começar e mantém o final depois. */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes rise {              /* surge subindo suavemente */
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes drop {              /* surge descendo suavemente (header) */
+  from { opacity: 0; transform: translateY(-12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes wordmark-in {       /* o nome "se acomoda": nítido + letras se aproximando */
+  from { opacity: 0; letter-spacing: 0.1em; filter: blur(10px); }
+  to   { opacity: 1; letter-spacing: 0.02em; filter: blur(0); }
+}
+
+/* Ao carregar a página, tudo entra em sequência (cada um com seu atraso) */
+.stage__photo { animation: fade-in 1400ms var(--ease-out) both; }
+.topbar       { animation: drop var(--dur-slow) var(--ease-out) 900ms both; }
+.wordmark     { animation: wordmark-in 1600ms var(--ease-out) 300ms both; }
+.kicker       { animation: rise var(--dur-slow) var(--ease-out) 900ms both; }
+.tagline      { animation: rise var(--dur-slow) var(--ease-out) 1100ms both; }
+.lead         { animation: rise var(--dur-slow) var(--ease-out) 1250ms both; }
+.stage__bottom .button { animation: rise var(--dur-slow) var(--ease-out) 1400ms both; }
+.note         { animation: rise var(--dur-slow) var(--ease-out) 1550ms both; }
+
+/* Animação ligada ao SCROLL: a foto "recua" de leve enquanto você revela o resto.
+   Só roda em navegadores que suportam (Chrome, Edge, Safari recente).
+   Nos outros, a foto simplesmente fica parada, sem quebrar nada. */
+@keyframes pull-back {
+  from { transform: scale(1.07); }
+  to   { transform: scale(1); }
+}
+@supports (animation-timeline: scroll()) {
+  .stage__photo img {
+    transform-origin: 50% 35%;
+    animation: pull-back linear both;
+    animation-timeline: scroll(root);   /* o "relógio" é a rolagem da página */
+  }
+}
+
+/* Quem pede "menos movimento" no sistema operacional não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- 8) RESPONSIVO ---------- */
 @media (max-width: 640px) {
   .topbar { padding: var(--space-1); }
-  .topbar__group { gap: 0; }
-  .topbar__link { font-size: 0.6875rem; letter-spacing: 0.04em; padding: 0 6px; }
-  .search { min-width: 7.5rem; width: 34vw; padding: 0 var(--space-1); }
+  .topbar__group { gap: 4px; }
+  .topbar__link { font-size: 0.6875rem; letter-spacing: 0.04em; padding: 0 var(--space-1); }
+  .search { min-width: 6.5rem; width: 28vw; padding: 0 var(--space-1); }
   .search__input { font-size: 1rem; }   /* 16px evita o zoom automático do iPhone */
-  .hero__wordmark { padding-top: 5.5rem; }
-  .hero__figure { width: 80vw; height: 52%; }
+  .wordmark { padding-top: 5.5rem; }
 }

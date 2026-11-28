@@ -19,11 +19,12 @@
   <!-- Link para quem navega só com teclado pular direto ao conteúdo -->
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
-  <!-- ============ BARRA DO TOPO ============ -->
+  <!-- ============ BARRA DO TOPO (fixa: acompanha a rolagem) ============
+       A classe "glass" dá o efeito de vidro fosco translúcido. -->
   <header class="topbar">
     <div class="topbar__group">
       <!-- role="search" avisa leitores de tela que isto é uma busca -->
-      <form class="search" role="search" action="#" method="get">
+      <form class="search glass" role="search" action="#" method="get">
         <label class="visually-hidden" for="busca">Buscar produtos</label>
         <svg class="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"></circle>
@@ -32,37 +33,52 @@
         <input class="search__input" id="busca" type="search" name="q" placeholder="Buscar" autocomplete="off">
       </form>
 
-      <a class="topbar__link" href="#">Ver tudo</a>
+      <a class="topbar__link glass" href="#">Ver tudo</a>
     </div>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
-      <a class="topbar__link" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
-      <a class="topbar__link" href="#">Conta</a>
+      <a class="topbar__link glass" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
+      <a class="topbar__link glass" href="#">Conta</a>
     </nav>
   </header>
 
   <!-- ============ CONTEÚDO PRINCIPAL ============ -->
   <main id="conteudo">
-    <section class="hero">
 
-      <!-- O nome da marca é o título principal da página (h1) -->
-      <h1 class="hero__wordmark">Aurora</h1>
-      <p class="hero__kicker">Moda feminina atemporal</p>
+    <!-- O "palco" é mais alto que a tela: a foto fica por baixo e rola.
+         A camada "overlay" fica grudada (sticky) no topo da tela até o palco acabar. -->
+    <section class="stage">
 
-      <!-- Espaço da foto. Quando você tiver a foto, troque esta div por:
-           <img class="hero__figure" src="imagens/modelo.png" alt="Descrição da foto"> -->
-      <div class="hero__figure" aria-hidden="true">
-        <span class="hero__figure-label">foto da modelo aqui</span>
+      <div class="stage__photo">
+        <img src="imagens/modelo.jpg" width="2000" height="3000"
+             alt="Mulher sorrindo, de vestido plissado terracota, em fundo caramelo"
+             fetchpriority="high">
       </div>
 
-      <div class="hero__content">
-        <p class="hero__tagline">Feita para os seus dias de calma</p>
-        <p class="hero__text">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
-        <a class="button" href="#">Ver coleção</a>
-        <p class="hero__note">Frete grátis acima de R$ 299</p>
-      </div>
+      <div class="stage__overlay">
 
+        <div class="stage__top">
+          <!-- O nome da marca é o título principal da página (h1) -->
+          <h1 class="wordmark">Aurora</h1>
+          <p class="kicker">Moda feminina atemporal</p>
+        </div>
+
+        <div class="stage__bottom">
+          <p class="tagline">Feita para os seus dias de calma</p>
+          <p class="lead">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
+          <a class="button" href="#">
+            Ver coleção
+            <svg class="button__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m13 6 6 6-6 6"></path>
+            </svg>
+          </a>
+          <p class="note">Frete grátis acima de R$ 299</p>
+        </div>
+
+      </div>
     </section>
+
   </main>
 
 </body>
