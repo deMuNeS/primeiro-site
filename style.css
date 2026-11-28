@@ -165,7 +165,18 @@ a { color: inherit; text-decoration: none; }
   height: 44px;
   padding: 0 var(--space-2);
 }
-.search:focus-within { background: rgba(251, 246, 241, 0.88); }
+/* Foco suave: em vez de um contorno grosso, a borda fina escurece e um "brilho" de
+   3px aparece devagar (transition de 450ms). É só um fade de cor e sombra, bem leve. */
+.search {
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color 450ms var(--ease-out),
+              box-shadow 450ms var(--ease-out);
+}
+.search:focus-within {
+  background: rgba(251, 246, 241, 0.88);
+  border-color: rgba(var(--color-scrim), 0.5);
+  box-shadow: 0 0 0 3px rgba(var(--color-scrim), 0.1);
+}
 
 /* A lupa começa com largura 0 (não existe na tela). Ao clicar no campo (ou se já
    houver texto digitado), ela cresce até 16px e empurra o texto suavemente. */
@@ -207,8 +218,6 @@ a { color: inherit; text-decoration: none; }
 }
 .search__input:focus-visible { outline: none; box-shadow: none; }
 .search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }  /* esconde o "x" azul do Chrome */
-/* contorno de foco vai para o campo todo: */
-.search:focus-within { outline: 2px solid var(--color-cream); outline-offset: 3px; box-shadow: 0 0 0 5px rgba(var(--color-scrim), 0.55); }
 
 /* Com o campo vazio, escondemos o cursor nativo e mostramos o nosso (igual, mas animado) */
 .search__input:placeholder-shown { caret-color: transparent; }
@@ -486,6 +495,7 @@ a { color: inherit; text-decoration: none; }
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;                   /* por cima da imagem, por baixo do conteúdo */
   background-image: url("imagens/noise.svg");
   background-size: 240px 240px;
   opacity: 0.1;
@@ -493,8 +503,22 @@ a { color: inherit; text-decoration: none; }
   animation: noise 0.9s steps(1) infinite;
 }
 
+/* Imagem de fundo (aurora boreal): meio transparente sobre o marrom escuro.
+   Mude o opacity para mais ou menos presença (0 = invisível, 1 = total). */
+.site-footer__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.3;
+  pointer-events: none;
+}
+
 .site-footer__inner {
-  position: relative;           /* fica por cima do noise */
+  position: relative;
+  z-index: 2;                   /* camadas: imagem (0) < noise (1) < conteúdo (2) */
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -527,22 +551,39 @@ a { color: inherit; text-decoration: none; }
   grid-area: form;
   display: flex;
   gap: var(--space-1);
-  max-width: 26rem;
+  max-width: 20rem;
 }
 .newsletter__input {
   flex: 1;
   min-width: 0;
-  height: 48px;
+  height: 40px;
   padding: 0 var(--space-2);
   background: transparent;
-  border: 1px solid rgba(251, 246, 241, 0.55);
+  border: 1px solid rgba(251, 246, 241, 0.3);
   border-radius: var(--radius);
   color: var(--color-cream);
   font: inherit;
-  font-size: 1rem;              /* 16px: evita zoom automático no iPhone */
+  font-size: 0.8125rem;
+  /* A borda e o brilho de foco aparecem devagar (veja :focus abaixo) */
+  transition: border-color 450ms var(--ease-out),
+              box-shadow 450ms var(--ease-out);
 }
 .newsletter__input::placeholder { color: rgba(251, 246, 241, 0.6); }
-.newsletter__input:focus { border-color: var(--color-cream); }
+/* Foco: borda fina fica creme e surge um brilho suave de 3px.
+   Tiramos o contorno padrão (outline) porque este brilho já cumpre o papel de mostrar o foco. */
+.newsletter__input:focus,
+.newsletter__input:focus-visible {
+  outline: none;
+  border-color: rgba(251, 246, 241, 0.9);
+  box-shadow: 0 0 0 3px rgba(251, 246, 241, 0.12);
+}
+
+/* Botão "Inscrever" menor que o botão principal */
+.newsletter .button {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 0.6875rem;
+}
 
 /* Variação do botão: sólido (creme), para fundo escuro */
 .button--solid {
@@ -578,27 +619,57 @@ a { color: inherit; text-decoration: none; }
   transition: color var(--dur-fast) var(--ease-out) 100ms;
 }
 
-/* --- Colunas gigantes (Loja / Suporte): ocupam toda a parte de baixo --- */
+/* --- "Aurora" no meio: marca em relevo, tom sobre tom ---
+   Ocupa o espaço que sobra entre o topo e as colunas (flex: 1 1 0), mas sem
+   aumentar a altura do rodapé (a base 0 não conta). O texto fica centralizado dentro. */
+.footer-mark {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.footer-mark span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(3.5rem, min(14vw, 18svh), 14rem);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  /* Efeito de relevo (entalhado): letra mais escura que o fundo, com um fio de luz
+     embaixo e uma sombra em cima. Os valores baixos de opacidade mantêm tudo sutil. */
+  color: rgba(20, 13, 11, 0.5);
+  text-shadow: 0 1px 0 rgba(251, 246, 241, 0.12),
+               0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+/* --- Colunas (Loja / Suporte): ocupam toda a largura da parte de baixo --- */
 .footer-columns {
   margin-top: auto;             /* empurra tudo que vem depois para o fundo */
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4) var(--space-3);
 }
+/* Título um pouco maior que os links abaixo (links: 12px; título: ~26px no desktop) */
 .footer-col__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2.75rem, 9vw, 9.5rem);
-  line-height: 0.9;
-  letter-spacing: 0.04em;
+  font-size: clamp(1.375rem, 1.8vw, 1.75rem);
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .footer-col__list {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -788,8 +859,9 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 640px) {
   .site-footer__inner { padding: 4.5rem var(--space-2) var(--space-2); gap: var(--space-3); }
   .footer-columns { grid-template-columns: 1fr; gap: var(--space-3); }
-  .footer-col__title { font-size: clamp(2.5rem, 15vw, 5rem); }
-  .footer-col__list { margin-top: var(--space-1); }
+  .newsletter__input { height: 44px; font-size: 1rem; }      /* 16px: evita zoom no iPhone */
+  .newsletter .button { min-height: 44px; }                 /* alvo de toque confortável */
+  .footer-col__title { font-size: 1.5rem; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 

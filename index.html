@@ -96,6 +96,9 @@
        Fica FIXO atrás do conteúdo principal. Quando você rola até o fim, o <main>
        sobe como uma cortina e revela o rodapé que já estava ali embaixo. -->
   <footer class="site-footer" id="rodape">
+    <!-- Imagem decorativa de fundo: alt vazio + aria-hidden = leitores de tela ignoram -->
+    <img class="site-footer__bg" src="imagens/aurora.jpg" width="1600" height="1012" alt="" aria-hidden="true" loading="lazy">
+
     <div class="site-footer__inner">
 
       <!-- Topo: inscrição (esquerda) e redes sociais (direita) -->
@@ -128,7 +131,8 @@
         </ul>
       </div>
 
-      <!-- Meio: espaço vazio (flex cresce para empurrar as colunas para baixo) -->
+      <!-- Meio: a marca em relevo (decorativa, por isso aria-hidden) -->
+      <div class="footer-mark" aria-hidden="true"><span>Aurora</span></div>
 
       <!-- Colunas gigantes: ocupam a parte de baixo inteira -->
       <div class="footer-columns">
