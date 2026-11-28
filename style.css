@@ -650,10 +650,11 @@ a {
    que parte da cor da borda da foto: junto com o degradê no fim da primeira seção (.stage::after),
    as duas seções se fundem, sem linha de corte. */
 .showcase {
-  /* Largura de cada peça: acompanha a ALTURA da tela, para título + vitrine caberem juntos
-     (21rem = espaço fixo do título e do nome). Mínimo 13,5rem, máximo 25rem,
-     e nunca mais que 68% da largura (celular), para a vizinha espiar pelo lado. */
-  --card-w: min(clamp(13.5rem, calc((100svh - 21rem) / 1.5), 25rem), 68vw);
+  /* Largura de cada peça. A FOTO fica centrada na altura da tela, e o título precisa caber
+     acima dela: sobra (50svh - 12,6rem) para a metade de cima da foto (1,5 x largura / 2 = 0,75 x).
+     Mínimo 12,5rem, máximo 25rem, e nunca mais que 68% da largura (celular), para a
+     peça vizinha espiar pelo lado. */
+  --card-w: min(clamp(12.5rem, calc((100svh - 25.2rem) / 1.5), 25rem), 68vw);
   --steps: 2; /* trocas de peça = nº de peças - 1 */
   --step: 400px; /* rolagem por troca de peça: ~4 giros da roda do mouse (1 giro ≈ 100px) */
   --blend: 55vh; /* altura da zona de transição (degradê) */
@@ -710,15 +711,20 @@ a {
   top: 0;
   height: 100vh;
   height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 5.5rem 0 1rem; /* 5,5rem em cima: espaço do menu fixo */
+  padding: 0;
 }
 
 .showcase__head {
   padding: 0 var(--space-3);
   text-align: center;
+}
+/* Com JavaScript, o título fica no alto da tela (abaixo do menu) e o carrossel é posicionado
+   à parte, para que o centro da foto fique EXATAMENTE no meio da altura da tela. */
+.js .showcase__head {
+  position: absolute;
+  top: 5.5rem; /* 5,5rem: espaço do menu fixo */
+  left: 0;
+  right: 0;
 }
 /* Título e linha fininha: iguais nas seções 2 e 3 */
 .showcase__title,
@@ -726,7 +732,7 @@ a {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(2.75rem, 6vw, 5rem);
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
   line-height: 1;
   letter-spacing: 0.02em;
 }
@@ -742,13 +748,6 @@ a {
   background: currentColor;
   opacity: 0.5;
 }
-.showcase__lead {
-  margin: 0 auto;
-  max-width: 26rem;
-  font-size: 0.9375rem;
-  color: var(--color-ink-muted);
-  text-wrap: balance; /* quebra de linha equilibrada: sem palavra sozinha na segunda linha */
-}
 
 /* --- Vitrine ---
    Sem JavaScript: uma fileira que rola de lado (com "imã" nas peças).
@@ -758,6 +757,15 @@ a {
 .carousel {
   margin-top: var(--space-3);
   overflow-x: clip; /* as peças dos lados não podem criar rolagem horizontal na página */
+}
+/* O topo do carrossel fica a 50% da altura da tela MENOS metade da foto (0,75 x a largura):
+   assim o centro da foto cai exatamente na linha do meio da tela. */
+.js .carousel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--card-w) * 0.75);
+  margin: 0;
 }
 .carousel__track {
   display: flex;
@@ -1576,8 +1584,8 @@ a {
   .stage__title {
     top: 7.5rem;
   } /* desce o título para não ficar embaixo da segunda linha do menu */
-  .js .showcase__pin {
-    padding-top: 6.5rem; /* o menu tem 2 linhas */
+  .js .showcase__head {
+    top: 6.5rem; /* o menu tem 2 linhas */
   }
 }
 
@@ -1618,11 +1626,6 @@ a {
 }
 
 /* Janelas BAIXAS (ex.: navegador com muitas barras): compacta o texto de baixo */
-@media (max-height: 720px) {
-  .showcase__lead {
-    display: none; /* tela baixa: a vitrine precisa do espaço */
-  }
-}
 @media (max-height: 620px) {
   .lead {
     display: none;

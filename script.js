@@ -243,9 +243,15 @@ function updateReveals() {
   scrubItems.forEach((item) => {
     /* o elemento está deslocado pelo próprio efeito; tiramos o deslocamento para medir
        onde ele ESTARIA (senão a medida e o efeito ficariam brigando) */
-    const top = item.el.getBoundingClientRect().top - (1 - item.p) * item.rise;
-    /* começa a aparecer quando o topo passa de 92% da altura da tela e termina 25% depois */
-    item.p = easeInOut(clamp((vh * 0.92 - top) / (vh * 0.25), 0, 1));
+    const rect = item.el.getBoundingClientRect();
+    const top = rect.top - (1 - item.p) * item.rise;
+    /* O item fica COMPLETO assim que está inteiro na tela (com 24px de folga embaixo), para
+       nunca sobrar texto "pela metade" numa seção que já cabe na tela. Itens muito altos (o mapa)
+       completam quando o topo chega a 60% da altura da tela. */
+    const fullTop = Math.max(vh - rect.height - 24, vh * 0.6);
+    /* Começa a aparecer ~14% da altura da tela antes (ou assim que entra na tela). Curto e ágil. */
+    const startTop = Math.min(fullTop + vh * 0.14, vh * 0.98);
+    item.p = easeInOut(clamp((startTop - top) / (startTop - fullTop), 0, 1));
     setProgress(item.el, item.p);
   });
 }
