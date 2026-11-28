@@ -284,6 +284,7 @@ if (showcase) {
   const pin = showcase.querySelector(".showcase__pin");
   const blend = showcase.querySelector(".showcase__blend");
   const slides = [...showcase.querySelectorAll(".slide")];
+  const moreButton = showcase.querySelector(".carousel__more");
   const total = slides.length;
 
   /* Suaviza a troca: em cada trecho de rolagem entre duas peças, só os primeiros e os últimos
@@ -325,6 +326,11 @@ if (showcase) {
       ); /* a mais perto do centro fica por cima */
       slide.classList.toggle("is-active", dist < 0.5);
     });
+
+    /* Botão "Ver mais": aparece nos últimos 40% do caminho até a última peça */
+    const more = easeInOut(clamp((position - (total - 1.4)) / 0.4, 0, 1));
+    moreButton.style.setProperty("--more", more.toFixed(3));
+    moreButton.classList.toggle("is-on", more > 0.02);
   }
 
   onScrollFrame(update);

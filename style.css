@@ -21,6 +21,16 @@
   --color-footer: #261b18; /* fundo do rodapé: o mesmo marrom, ainda mais escuro */
   --color-sand: #e8d0bf; /* fundo da segunda seção: areia rosada, bem menos branco que o creme */
   --color-sand-deep: #d9bba5; /* o mesmo tom, um pouco mais escuro no fim da seção */
+  --color-sand-light: #ecdccf; /* fundo da terceira seção: areia clara */
+
+  /* Duração das transições entre seções (em altura de rolagem). A transição da 1ª para a 2ª
+     usa --fade (fim da foto) + --blend (começo da vitrine); a da 2ª para a 3ª usa a soma (--link),
+     então as duas têm exatamente o mesmo tamanho. Quer mais curta/longa? Mude só aqui. */
+  --fade: 22vh;
+  --fade: 22svh;
+  --blend: 28vh;
+  --blend: 28svh;
+  --link: calc(var(--fade) + var(--blend));
   --color-cream-muted: rgba(
     251,
     246,
@@ -657,8 +667,6 @@ a {
   --card-w: min(clamp(12.5rem, calc((100svh - 25.2rem) / 1.5), 25rem), 68vw);
   --steps: 2; /* trocas de peça = nº de peças - 1 */
   --step: 400px; /* rolagem por troca de peça: ~4 giros da roda do mouse (1 giro ≈ 100px) */
-  --blend: 55vh; /* altura da zona de transição (degradê) */
-  --blend: 55svh;
   position: relative;
   margin-top: -1px; /* sobrepõe 1px na seção de cima: evita uma linha fina entre as duas em telas com zoom/escala */
   background: linear-gradient(
@@ -687,8 +695,7 @@ a {
   content: "";
   position: absolute;
   inset: auto 0 -2px 0; /* 2px a mais embaixo: tapa qualquer fio de arredondamento na emenda */
-  height: calc(45vh + 2px);
-  height: calc(45svh + 2px);
+  height: calc(var(--fade) + 2px);
   z-index: 3;
   background: linear-gradient(
     to bottom,
@@ -848,6 +855,33 @@ a {
     transform: scale(1.04);
   }
 }
+/* Botão "Ver mais" no fim da vitrine. Variação do botão para fundo claro: contorno marrom;
+   no hover o marrom preenche (mesmo "wipe" dos outros botões). */
+.button--ink {
+  --wipe-fill: var(--color-ink);
+  --wipe-text: var(--color-cream);
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(var(--color-scrim), 0.5);
+  color: var(--color-ink);
+}
+.carousel__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-2);
+}
+/* Com JavaScript: invisível até a última peça chegar ao centro (--more vai de 0 a 1 com a rolagem).
+   Enquanto invisível, também não recebe clique nem foco (visibility). */
+.js .carousel__more {
+  --more: 0;
+  opacity: var(--more);
+  transform: translateY(calc((1 - var(--more)) * 16px));
+}
+.js .carousel__more:not(.is-on) {
+  visibility: hidden;
+}
+
 /* Só o nome da peça, centralizado embaixo da foto */
 .product__row {
   padding-top: var(--space-2);
@@ -895,8 +929,15 @@ a {
    Mesmo tom em que a segunda termina (--color-sand-deep): as duas seções se emendam sem corte.
    Duas colunas: informações à esquerda, mapa à direita. */
 .visit {
-  padding: 7rem var(--space-3);
-  background: var(--color-sand-deep);
+  margin-top: -1px; /* sobrepõe 1px na seção de cima: evita uma linha fina na emenda (como na vitrine) */
+  /* O começo da seção é um degradê (sand-deep -> sand-light) com a mesma altura da transição
+     da 1ª para a 2ª (--link); o conteúdo começa logo depois dele. */
+  padding: calc(var(--link) + 1rem) var(--space-3) 7rem;
+  background: linear-gradient(
+    180deg,
+    var(--color-sand-deep) 0,
+    var(--color-sand-light) var(--link)
+  );
   color: var(--color-ink);
 }
 .visit :focus-visible {
@@ -997,7 +1038,7 @@ a {
 /* Telas estreitas: uma coluna só (informações em cima, mapa embaixo) */
 @media (max-width: 860px) {
   .visit {
-    padding: 5rem var(--space-2);
+    padding: calc(var(--link) + 1rem) var(--space-2) 5rem;
   }
   .visit__inner {
     grid-template-columns: minmax(0, 1fr);
