@@ -50,7 +50,7 @@
     </div>
 
     <!-- Botão "home": centralizado no topo, leva ao início da página (#topo = o <body>) -->
-    <a class="topbar__home glass wipe reveal" style="--i:4" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
+    <a class="topbar__home glass wipe" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
       <a class="topbar__link glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
@@ -101,92 +101,78 @@
          data-appear = grupo de animação: quando ele entra na tela, o script liga a classe
          "is-in" e todos os ".appear" de dentro aparecem em sequência (--i = ordem). -->
     <section class="showcase" id="mais-vendidos" aria-labelledby="vitrine-titulo">
+      <!-- A seção é MUITO mais alta que a tela. Dentro dela, o ".showcase__pin" fica grudado
+           (sticky) no topo enquanto você rola; o script usa o quanto você já rolou dentro da seção
+           para decidir qual peça está no centro. -->
+      <div class="showcase__pin">
 
-      <div class="showcase__head" data-appear>
-        <h2 class="showcase__title" id="vitrine-titulo">
-          <span class="appear" style="--i:0">Mais</span>
-          <span class="appear" style="--i:1">vendidos</span>
-        </h2>
-        <span class="showcase__rule" aria-hidden="true"></span>
-        <p class="showcase__lead appear" style="--i:2">As peças que mais voltam para casa com as nossas clientes.</p>
-      </div>
+        <div class="showcase__head" data-appear>
+          <h2 class="showcase__title" id="vitrine-titulo">
+            <span class="appear" style="--i:0">Mais</span>
+            <span class="appear" style="--i:1">vendidos</span>
+          </h2>
+          <span class="showcase__rule" aria-hidden="true"></span>
+          <p class="showcase__lead appear" style="--i:2">As peças que mais voltam para casa com as nossas clientes.</p>
+        </div>
 
-      <!-- Carrossel. Sem JavaScript vira uma fileira que rola de lado; com JavaScript,
-           uma peça fica no centro e as outras espiam pelos lados. -->
-      <div class="carousel" data-appear role="region" aria-roledescription="carrossel" aria-label="Mais vendidos">
-        <ul class="carousel__track">
+        <!-- Vitrine. Sem JavaScript vira uma fileira que rola de lado. Com JavaScript, a rolagem
+             da página move as peças: uma no centro, a anterior/próxima espiando pelos lados. -->
+        <div class="carousel" data-appear>
+          <ul class="carousel__track" aria-label="Mais vendidos">
 
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 de 3">
-            <article class="product appear" style="--i:0">
-              <div class="product__media">
-                <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
-                     style="object-position: 50% 30%"
-                     alt="Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule">
-                <span class="product__rank glass" aria-label="Mais vendido número 1">01</span>
-              </div>
-              <div class="product__info">
+            <li class="slide">
+              <article class="product appear" style="--i:0">
+                <div class="product__media">
+                  <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
+                       style="object-position: 50% 30%"
+                       alt="Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule">
+                  <span class="product__rank glass" aria-label="Mais vendido número 1">01</span>
+                </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Esmeralda</h3>
                   <p class="product__price">R$ 2.490</p>
                 </div>
-                <p class="product__meta">Cristais bordados · Capa de tule</p>
-                <a class="button button--ink wipe" href="#">Ver peça</a>
-              </div>
-            </article>
-          </li>
+              </article>
+            </li>
 
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
-            <article class="product appear" style="--i:1">
-              <div class="product__media">
-                <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
-                     alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
-                <span class="product__rank glass" aria-label="Mais vendido número 2">02</span>
-              </div>
-              <div class="product__info">
+            <li class="slide">
+              <article class="product appear" style="--i:1">
+                <div class="product__media">
+                  <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
+                       alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
+                  <span class="product__rank glass" aria-label="Mais vendido número 2">02</span>
+                </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Maré</h3>
                   <p class="product__price">R$ 790</p>
                 </div>
-                <p class="product__meta">Cetim fluido · Azul-petróleo</p>
-                <a class="button button--ink wipe" href="#">Ver peça</a>
-              </div>
-            </article>
-          </li>
+              </article>
+            </li>
 
-          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
-            <article class="product appear" style="--i:2">
-              <div class="product__media">
-                <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
-                     alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
-                <span class="product__rank glass" aria-label="Mais vendido número 3">03</span>
-              </div>
-              <div class="product__info">
+            <li class="slide">
+              <article class="product appear" style="--i:2">
+                <div class="product__media">
+                  <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
+                       alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
+                  <span class="product__rank glass" aria-label="Mais vendido número 3">03</span>
+                </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Jardim</h3>
                   <p class="product__price">R$ 460</p>
                 </div>
-                <p class="product__meta">Bordado floral · Azul-marinho</p>
-                <a class="button button--ink wipe" href="#">Ver peça</a>
-              </div>
-            </article>
-          </li>
+              </article>
+            </li>
 
-        </ul>
+          </ul>
 
-        <!-- Controles: anterior · contador · próximo (o script ativa e liga os botões) -->
-        <div class="carousel__controls appear" style="--i:3">
-          <button class="round-btn wipe" type="button" data-prev aria-label="Peça anterior">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>
-          </button>
-          <p class="carousel__count" aria-hidden="true"><span data-current>01</span> / 03</p>
-          <button class="round-btn wipe" type="button" data-next aria-label="Próxima peça">
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
-          </button>
+          <!-- Progresso: contador + barra fininha que enche conforme você rola (decorativo) -->
+          <div class="carousel__progress appear" style="--i:3" aria-hidden="true">
+            <p class="carousel__count"><span data-current>01</span> / 03</p>
+            <span class="carousel__bar"><i></i></span>
+          </div>
         </div>
-        <!-- Anuncia a troca de peça para leitores de tela -->
-        <p class="visually-hidden" aria-live="polite" data-status></p>
-      </div>
 
+      </div>
     </section>
 
   </main>

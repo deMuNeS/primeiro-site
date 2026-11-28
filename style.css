@@ -218,7 +218,22 @@ a {
   text-transform: uppercase;
   transition:
     color var(--dur-fast) var(--ease-out) 100ms,
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out),
+    visibility 0s;
+}
+/* Só aparece DEPOIS da primeira seção (o script liga "past-hero" no <body>).
+   Escondido, ele fica invisível, sem clique e fora da ordem do Tab (visibility: hidden).
+   O visibility espera 500ms para sumir, assim o fade-out acontece antes. */
+.js body:not(.past-hero) .topbar__home {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out),
+    visibility 0s 500ms;
 }
 
 /* ---------- 4) BUSCA ----------
@@ -619,12 +634,12 @@ a {
    Fundo: começa na cor da borda da foto (terracota) e clareia até o creme. Assim a foto
    "escorre" para dentro da seção, sem corte seco. */
 .showcase {
-  /* Largura de cada peça: acompanha a ALTURA da tela (37svh) para a vitrine caber inteira,
-     com mínimo de 13,5rem e máximo de 25rem; e nunca passa de 68% da largura (celular). */
-  --card-w: min(clamp(13.5rem, 37svh, 25rem), 68vw);
-  --side-opacity: 0.45; /* peças dos lados ficam "apagadas" */
+  /* Largura de cada peça: acompanha a ALTURA da tela, para título + vitrine caberem juntos
+     (24rem = espaço fixo do título, legenda e contador). Mínimo 13,5rem, máximo 25rem,
+     e nunca mais que 68% da largura (celular), para a vizinha espiar pelo lado. */
+  --card-w: min(clamp(13.5rem, calc((100svh - 24rem) / 1.5), 25rem), 68vw);
+  --steps: 2; /* trocas de peça = nº de peças - 1 */
   position: relative;
-  padding: 9rem 0 6rem;
   background: linear-gradient(
     180deg,
     var(--color-photo-edge) 0,
@@ -632,9 +647,31 @@ a {
   );
   color: var(--color-ink);
 }
+/* Com JavaScript a seção fica ALTA: 1 tela + 80% de tela para cada troca de peça.
+   Esse "comprimento extra" é o quanto você precisa rolar para passar pela vitrine. */
+.js .showcase {
+  height: calc(100vh + var(--steps) * 80vh);
+  height: calc(100svh + var(--steps) * 80svh);
+}
 .showcase :focus-visible {
   outline-color: var(--color-ink);
 } /* o contorno creme sumiria no fundo claro */
+
+/* O "pin" grudado: tem a altura da tela e fica parado no topo enquanto a seção rola
+   por trás (mesma técnica do texto da primeira seção: position sticky). */
+.showcase__pin {
+  padding: 9rem 0 4rem; /* sem JavaScript: seção comum */
+}
+.js .showcase__pin {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5.5rem 0 1rem; /* 5,5rem em cima: espaço do menu fixo */
+}
 
 .showcase__head {
   padding: 0 var(--space-3);
@@ -655,7 +692,7 @@ a {
   display: block;
   width: 4rem;
   height: 1px;
-  margin: var(--space-3) auto var(--space-2);
+  margin: var(--space-2) auto var(--space-1);
   background: currentColor;
   opacity: 0.5;
 }
@@ -667,19 +704,20 @@ a {
   text-wrap: balance; /* quebra de linha equilibrada: sem palavra sozinha na segunda linha */
 }
 
-/* --- Carrossel ---
+/* --- Vitrine ---
    Sem JavaScript: uma fileira que rola de lado (com "imã" nas peças).
-   Com JavaScript (classe .js no <html>): as peças ficam empilhadas no centro e cada uma
-   é deslocada por --offset (-1 esquerda, 0 centro, 1 direita) que o script calcula. */
+   Com JavaScript (classe .js no <html>): as peças ficam empilhadas no centro e cada uma é
+   deslocada por --offset (0 = centro, 1 = uma posição à direita, -1 = à esquerda...).
+   O script calcula --offset a partir da rolagem; isso move as peças junto com o dedo/roda. */
 .carousel {
-  margin-top: var(--space-4);
+  margin-top: var(--space-3);
   overflow-x: clip; /* as peças dos lados não podem criar rolagem horizontal na página */
 }
 .carousel__track {
   display: flex;
   gap: var(--space-3);
   margin: 0;
-  padding: var(--space-2) var(--space-3) var(--space-3);
+  padding: var(--space-1) var(--space-3) var(--space-2);
   list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -692,47 +730,48 @@ a {
 .js .carousel__track {
   position: relative;
   display: block;
-  height: calc(var(--card-w) * 1.5 + 10rem); /* foto 2:3 + legenda */
+  height: calc(var(--card-w) * 1.5 + 3.5rem); /* foto 2:3 + nome e preço */
   padding: 0;
   overflow: visible;
-  touch-action: pan-y; /* no celular: arrastar de lado troca a peça, de cima/baixo rola a página */
 }
 .js .slide {
-  /* --offset: posição (-1, 0, 1). --dist: distância do centro (0 ou 1).
-     Os valores abaixo valem até o script rodar; depois ele reescreve. */
+  /* Valores iniciais (valem até o script rodar). Depois ele reescreve a cada rolagem:
+     --offset posição | --scale tamanho | --alpha opacidade. */
   --offset: 0;
-  --dist: 0;
+  --scale: 1;
+  --alpha: 1;
   position: absolute;
   top: 0;
   left: 50%;
   width: var(--card-w);
-  z-index: calc(3 - var(--dist));
-  /* centraliza (-50%), desloca para o lado, e encolhe um pouco quem não está no centro */
+  /* centraliza (-50%), desloca para o lado, e encolhe quem não está no centro */
   transform: translateX(
       calc(-50% + var(--offset) * (var(--card-w) * 0.92 + 2rem))
     )
-    scale(calc(1 - var(--dist) * 0.16));
-  transform-origin: 50% calc(var(--card-w) * 0.75); /* centro da FOTO, não da legenda */
-  opacity: calc(1 - var(--dist) * (1 - var(--side-opacity)));
-  transition:
-    transform 800ms var(--ease-out),
-    opacity 800ms var(--ease-out);
-  cursor: pointer;
+    scale(var(--scale));
+  transform-origin: 50% calc(var(--card-w) * 0.75); /* centro da FOTO, não do nome */
+  opacity: var(--alpha);
+  will-change: transform, opacity;
+}
+.js .slide:nth-child(1) {
+  z-index: 3;
 }
 .js .slide:nth-child(2) {
   --offset: 1;
-  --dist: 1;
+  --scale: 0.84;
+  --alpha: 0.45;
+  z-index: 2;
+  cursor: pointer;
 }
 .js .slide:nth-child(3) {
-  --offset: -1;
-  --dist: 1;
+  --offset: 2;
+  --scale: 0.84;
+  --alpha: 0;
+  z-index: 1;
+  cursor: pointer;
 }
 .js .slide.is-active {
   cursor: auto;
-}
-/* A peça que "dá a volta" (esquerda → direita) passa por trás da central: some e volta */
-.js .slide.is-wrapping {
-  animation: wrap-fade 800ms var(--ease-out);
 }
 
 .product__media {
@@ -765,14 +804,12 @@ a {
   letter-spacing: 0.12em;
 }
 
-.product__info {
-  padding-top: var(--space-2);
-}
 .product__row {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-2);
+  padding-top: var(--space-2);
 }
 .product__name {
   margin: 0;
@@ -789,67 +826,37 @@ a {
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
-.product__meta {
-  margin: 0.25rem 0 var(--space-2);
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-muted);
-}
 
-/* Variação do botão para fundo claro: contorno marrom; no hover o marrom preenche */
-.button--ink {
-  --wipe-fill: var(--color-ink);
-  --wipe-text: var(--color-cream);
-  width: 100%;
-  min-height: 44px;
-  background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  border-color: rgba(var(--color-scrim), 0.45);
-  color: var(--color-ink);
-}
-
-/* Controles: anterior · contador · próximo */
-.carousel__controls {
+/* Progresso: "01 / 03" e uma linha fininha que vai enchendo conforme você rola */
+.carousel__progress {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
+  gap: var(--space-2);
+  margin-top: var(--space-1);
 }
-html:not(.js) .carousel__controls {
+html:not(.js) .carousel__progress {
   display: none;
-} /* sem script os botões não funcionam: escondemos */
-.round-btn {
-  --wipe-fill: var(--color-ink);
-  --wipe-text: var(--color-cream);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  background: transparent;
-  border: 1px solid rgba(var(--color-scrim), 0.35);
-  border-radius: 50%;
-  color: var(--color-ink);
-  cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease-out) 100ms,
-    transform var(--dur-fast) var(--ease-out);
-}
-.round-btn:active {
-  transform: scale(0.94);
-}
+} /* sem script não há o que mostrar */
 .carousel__count {
-  min-width: 5rem;
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1.125rem;
   letter-spacing: 0.08em;
-  text-align: center;
   font-variant-numeric: tabular-nums; /* números do mesmo tamanho: o contador não "dança" */
+}
+.carousel__bar {
+  position: relative;
+  width: 7rem;
+  height: 1px;
+  background: rgba(var(--color-scrim), 0.2);
+}
+.carousel__bar i {
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0.33));
 }
 
 /* ---------- ANIMAÇÃO DE APARECIMENTO AO ROLAR ----------
@@ -1221,19 +1228,6 @@ html:not(.js) .carousel__controls {
     transform: scaleX(1);
   }
 }
-@keyframes wrap-fade {
-  /* peça que muda de lado: some no meio do caminho e reaparece (0.45 = --side-opacity) */
-  0% {
-    opacity: 0.45;
-  }
-  35%,
-  65% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0.45;
-  }
-}
 
 /* Ordem de entrada, de cima para baixo. Cada elemento tem seu atraso (--delay).
    Os de dentro de listas usam --i (0, 1, 2...) para calcular o atraso sozinhos. */
@@ -1371,18 +1365,27 @@ html:not(.js) .carousel__controls {
   }
 }
 
-/* A CORTINA: o rodapé fica PARADO, fixo embaixo. Quem se mexe é o <main>, que sobe com a
-   rolagem normal e vai descobrindo o rodapé.
-   Único efeito ligado à rolagem: o vidro do menu fica mais "leitoso" sobre o fundo escuro.
-   O "relógio" dessa animação é o .curtain-space (view-timeline): ela começa quando o espaço
-   entra na tela e termina quando ele a preenche, ou seja, só durante a revelação do rodapé,
-   não importa quantas seções existam acima. */
+/* A CORTINA: o rodapé é FIXO embaixo e o <main> sobe com a rolagem, descobrindo-o.
+   Ligados à rolagem (mesmo "relógio"): o vidro do menu fica mais "leitoso" sobre o escuro
+   e a parte de cima do rodapé desce enquanto é revelada.
+   O "relógio" é o .curtain-space (view-timeline): começa quando o espaço entra na tela e
+   termina quando ele a preenche, ou seja, só durante a revelação do rodapé, não importa
+   quantas seções existam acima. */
 @keyframes glass-denser {
   from {
     --glass-alpha: 0.72;
   }
   to {
     --glass-alpha: 0.9;
+  }
+}
+@keyframes footer-descend {
+  /* a parte de cima do rodapé começa mais alta e DESCE até o lugar dela */
+  from {
+    transform: translateY(-16svh);
+  }
+  to {
+    transform: translateY(0);
   }
 }
 @supports (animation-timeline: view()) and (timeline-scope: --a) {
@@ -1394,6 +1397,15 @@ html:not(.js) .carousel__controls {
   }
   .topbar {
     animation: glass-denser linear both;
+    animation-timeline: --footer-reveal;
+    animation-range: entry 0% entry 100%;
+  }
+  /* Duas animações ao mesmo tempo: o <main> sobe (rolagem normal) enquanto a parte de cima
+     do rodapé (inscrição, redes, marca) desce. As colunas Loja/Suporte e a barra de endereço
+     NÃO entram aqui: ficam travadas embaixo. */
+  .footer-top,
+  .footer-mark {
+    animation: footer-descend linear both;
     animation-timeline: --footer-reveal;
     animation-range: entry 0% entry 100%;
   }
@@ -1473,8 +1485,11 @@ html:not(.js) .carousel__controls {
   .stage__title {
     top: 7.5rem;
   } /* desce o título para não ficar embaixo da segunda linha do menu */
-  .showcase {
-    padding-top: 8rem;
+  .showcase__pin {
+    padding-top: 9rem;
+  }
+  .js .showcase__pin {
+    padding-top: 6.5rem; /* o menu tem 2 linhas */
   }
 }
 
@@ -1515,6 +1530,11 @@ html:not(.js) .carousel__controls {
 }
 
 /* Janelas BAIXAS (ex.: navegador com muitas barras): compacta o texto de baixo */
+@media (max-height: 720px) {
+  .showcase__lead {
+    display: none; /* tela baixa: a vitrine precisa do espaço */
+  }
+}
 @media (max-height: 620px) {
   .lead {
     display: none;

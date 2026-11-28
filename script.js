@@ -2,7 +2,7 @@
    AURORA | script.js
    JavaScript só para o que o CSS não consegue fazer sozinho.
    1) rodapé "cortina" cabe na tela?   2) foco no rodapé
-   3) animação de aparecimento ao rolar   4) carrossel
+   3) aparecimento ao rolar   4) botão home   5) vitrine guiada pela rolagem
    ========================================================= */
 
 const footer = document.querySelector('.site-footer');
@@ -49,108 +49,99 @@ if ('IntersectionObserver' in window) {
   appearGroups.forEach((group) => group.classList.add('is-in'));
 }
 
-/* 4) Carrossel da vitrine.
-      Ideia: guardamos qual peça está "ativa" (active). Para cada peça calculamos a posição
-      em relação à ativa: -1 (esquerda), 0 (centro), 1 (direita). O CSS lê essa posição
-      (variável --offset) e move a peça. Como a lista é circular, depois da última volta a primeira. */
-const carousel = document.querySelector('.carousel');
+/* 4) Botão "Aurora" (home) só aparece depois da primeira seção.
+      Observamos o palco da foto: quando ele sai da tela por cima (descontando a altura do menu),
+      ligamos "past-hero" no <body>. O CSS cuida do fade. */
+const stage = document.querySelector('.stage');
+if (stage && 'IntersectionObserver' in window) {
+  new IntersectionObserver(
+    ([entry]) => {
+      const leftAbove = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      document.body.classList.toggle('past-hero', leftAbove);
+    },
+    { rootMargin: '-80px 0px 0px 0px' } /* 80px = altura aproximada do menu */
+  ).observe(stage);
+}
 
-if (carousel) {
-  const slides = [...carousel.querySelectorAll('.slide')];
+/* 5) Vitrine guiada pela rolagem.
+      A seção é bem mais alta que a tela e o ".showcase__pin" fica grudado (sticky) no topo.
+      Medimos QUANTO já rolamos dentro da seção (0 a 100%) e convertemos em "posição":
+      0 = primeira peça no centro, 1 = segunda, 2 = terceira, e valores no meio (0,5 = a
+      meio caminho). Cada peça recebe sua distância até o centro (--offset) e o CSS a move. */
+const showcase = document.querySelector('.showcase');
+
+if (showcase) {
+  const pin = showcase.querySelector('.showcase__pin');
+  const carousel = showcase.querySelector('.carousel');
+  const slides = [...showcase.querySelectorAll('.slide')];
+  const counter = showcase.querySelector('[data-current]');
   const total = slides.length;
-  const prevButton = carousel.querySelector('[data-prev]');
-  const nextButton = carousel.querySelector('[data-next]');
-  const counter = carousel.querySelector('[data-current]');
-  const status = carousel.querySelector('[data-status]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let active = 0;
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-  /* Posição da peça i em relação à ativa, de forma circular.
-     Com 3 peças, o resultado é sempre -1, 0 ou 1. */
-  const half = Math.floor(total / 2);
-  const offsetOf = (i) => ((i - active + total + half) % total) - half;
+  /* Faz a peça "descansar" no centro: em cada trecho de rolagem entre duas peças, os
+     primeiros 20% e os últimos 20% não movem nada, e os 60% do meio fazem a troca
+     (com começo e fim suaves). Assim cada peça fica parada um tempinho, e a troca
+     não parece nervosa. */
+  function shape(t) {
+    const whole = Math.floor(t);
+    const fraction = t - whole;
+    const g = clamp((fraction - 0.2) / 0.6, 0, 1);
+    return whole + g * g * (3 - 2 * g); /* smoothstep */
+  }
 
-  const pad = (n) => String(n).padStart(2, '0');
+  function update() {
+    const distance = showcase.offsetHeight - pin.offsetHeight; /* quanto a seção "gruda" */
+    if (distance <= 0) return;
+    const rect = showcase.getBoundingClientRect();
+    const t = clamp(-rect.top / distance, 0, 1) * (total - 1);
+    const position = shape(t);
 
-  function render(firstTime = false) {
     slides.forEach((slide, i) => {
-      const offset = offsetOf(i);
-      const previous = Number(slide.dataset.offset ?? offset);
+      const offset = i - position; /* negativo = à esquerda, positivo = à direita */
+      const dist = Math.abs(offset);
+      /* Até 1 de distância: encolhe e apaga um pouco (a "espiadinha").
+         Além disso: some de vez, para não aparecer a 3ª peça já no começo. */
+      const scale = 1 - 0.16 * Math.min(dist, 1);
+      const alpha = dist <= 1 ? 1 - 0.55 * dist : Math.max(0, 0.45 - 0.45 * (dist - 1));
 
-      /* Mudou mais que 1 posição = é a peça que dá a volta pelo "fundo" da fila.
-         Ela atravessaria a tela passando por trás da central; então a fazemos
-         sumir e reaparecer (animação wrap-fade). Remover a classe e forçar um reflow
-         faz a animação poder repetir a cada troca. */
-      if (!firstTime && !reducedMotion.matches && Math.abs(offset - previous) > 1) {
-        slide.classList.remove('is-wrapping');
-        void slide.offsetWidth;
-        slide.classList.add('is-wrapping');
-      }
-
-      slide.dataset.offset = offset;
-      slide.style.setProperty('--offset', offset);
-      slide.style.setProperty('--dist', Math.abs(offset));
-      slide.classList.toggle('is-active', offset === 0);
-
-      /* Só a peça central é "de verdade" para leitores de tela e para o teclado:
-         as dos lados ficam escondidas (aria-hidden) e sem foco (inert) nos botões */
-      slide.setAttribute('aria-hidden', offset === 0 ? 'false' : 'true');
-      slide.querySelector('.product__info').toggleAttribute('inert', offset !== 0);
+      slide.style.setProperty('--offset', offset.toFixed(4));
+      slide.style.setProperty('--scale', scale.toFixed(4));
+      slide.style.setProperty('--alpha', alpha.toFixed(4));
+      slide.style.zIndex = Math.round(10 - dist * 3); /* a mais perto do centro fica por cima */
+      slide.classList.toggle('is-active', dist < 0.5);
     });
 
-    counter.textContent = pad(active + 1);
-    const name = slides[active].querySelector('.product__name').textContent;
-    status.textContent = `${name}, ${active + 1} de ${total}`;
+    counter.textContent = String(Math.round(position) + 1).padStart(2, '0');
+    carousel.style.setProperty('--progress', ((position + 1) / total).toFixed(4));
   }
 
-  function go(direction) {
-    active = (active + direction + total) % total;
-    render();
+  /* Rolagem dispara muitos eventos: juntamos tudo em 1 atualização por quadro (rAF) */
+  let waiting = false;
+  function requestUpdate() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(() => {
+      waiting = false;
+      update();
+    });
   }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(requestUpdate);
 
-  /* Terminou a animação de "dar a volta": tira a classe, para poder repetir depois */
-  slides.forEach((slide) =>
-    slide.addEventListener('animationend', (event) => {
-      if (event.target === slide) slide.classList.remove('is-wrapping');
-    })
-  );
-
-  prevButton.addEventListener('click', () => go(-1));
-  nextButton.addEventListener('click', () => go(1));
-
-  /* Setas do teclado, quando o foco está dentro do carrossel */
-  carousel.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowLeft') go(-1);
-    if (event.key === 'ArrowRight') go(1);
-  });
-
-  /* Clicar numa peça lateral traz ela para o centro */
-  let dragged = false;
+  /* Clicar numa peça do lado rola a página até o ponto em que ela fica no centro */
   slides.forEach((slide, i) => {
     slide.addEventListener('click', () => {
-      if (dragged || i === active) return;
-      go(offsetOf(i)); /* offsetOf devolve -1 ou 1: exatamente a direção a seguir */
+      if (slide.classList.contains('is-active')) return;
+      const distance = showcase.offsetHeight - pin.offsetHeight;
+      const sectionTop = showcase.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({
+        top: sectionTop + (i / (total - 1)) * distance,
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
     });
   });
 
-  /* Arrastar com o dedo/mouse: se passou de 50px para um lado, troca de peça.
-     No CSS, "touch-action: pan-y" deixa a rolagem vertical da página funcionar normalmente. */
-  const track = carousel.querySelector('.carousel__track');
-  let startX = null;
-  track.addEventListener('pointerdown', (event) => {
-    startX = event.clientX;
-    dragged = false;
-  });
-  track.addEventListener('pointerup', (event) => {
-    if (startX === null) return;
-    const distance = event.clientX - startX;
-    startX = null;
-    if (Math.abs(distance) > 50) {
-      dragged = true; /* evita que o "soltar" conte também como clique */
-      go(distance < 0 ? 1 : -1);
-    }
-  });
-  track.addEventListener('pointercancel', () => (startX = null));
-
-  render(true);
+  update();
 }
