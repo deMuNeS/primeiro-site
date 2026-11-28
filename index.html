@@ -20,25 +20,34 @@
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 
   <!-- ============ BARRA DO TOPO (fixa: acompanha a rolagem) ============
-       A classe "glass" dá o efeito de vidro fosco translúcido. -->
+       glass = vidro fosco | wipe = animação de preenchimento no hover
+       reveal = aparece ao carregar | style="--i:N" = posição na fila de entrada -->
   <header class="topbar">
     <div class="topbar__group">
-      <!-- role="search" avisa leitores de tela que isto é uma busca -->
-      <form class="search glass" role="search" action="#" method="get">
+
+      <form class="search glass reveal" style="--i:0" role="search" action="#" method="get">
         <label class="visually-hidden" for="busca">Buscar produtos</label>
+
         <svg class="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.5-3.5"></path>
+          <!-- pathLength="1" normaliza o comprimento do traço para animá-lo ("desenhar") -->
+          <path class="search__handle" pathLength="1" d="m20 20-3.5-3.5"></path>
         </svg>
-        <input class="search__input" id="busca" type="search" name="q" placeholder="Buscar" autocomplete="off">
+
+        <div class="search__field">
+          <!-- placeholder=" " (um espaço) é um truque: deixa o CSS saber se o campo está vazio -->
+          <input class="search__input" id="busca" type="search" name="q" placeholder=" " autocomplete="off">
+          <span class="search__label" aria-hidden="true">Buscar</span>
+          <span class="search__caret" aria-hidden="true"></span>
+        </div>
       </form>
 
-      <a class="topbar__link glass" href="#">Ver tudo</a>
+      <a class="topbar__link glass wipe reveal" style="--i:1" href="#">Ver tudo</a>
     </div>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
-      <a class="topbar__link glass" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
-      <a class="topbar__link glass" href="#">Conta</a>
+      <a class="topbar__link glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
+      <a class="topbar__link glass wipe reveal" style="--i:3" href="#">Conta</a>
     </nav>
   </header>
 
@@ -46,7 +55,8 @@
   <main id="conteudo">
 
     <!-- O "palco" é mais alto que a tela: a foto fica por baixo e rola.
-         A camada "overlay" fica grudada (sticky) no topo da tela até o palco acabar. -->
+         O título rola junto com a foto (preso a ela).
+         A camada "overlay" fica grudada (sticky) embaixo até o palco acabar. -->
     <section class="stage">
 
       <div class="stage__photo">
@@ -55,28 +65,29 @@
              fetchpriority="high">
       </div>
 
+      <div class="stage__title">
+        <!-- Cada letra é um <span> para entrar uma de cada vez.
+             aria-label dá o nome correto ao leitor de tela; as letras soltas ficam escondidas dele. -->
+        <h1 class="wordmark" aria-label="Aurora">
+          <span class="letter grain" style="--i:0" aria-hidden="true">A</span><span class="letter grain" style="--i:1" aria-hidden="true">u</span><span class="letter grain" style="--i:2" aria-hidden="true">r</span><span class="letter grain" style="--i:3" aria-hidden="true">o</span><span class="letter grain" style="--i:4" aria-hidden="true">r</span><span class="letter grain" style="--i:5" aria-hidden="true">a</span>
+        </h1>
+        <p class="kicker grain reveal">Moda feminina atemporal</p>
+      </div>
+
       <div class="stage__overlay">
-
-        <div class="stage__top">
-          <!-- O nome da marca é o título principal da página (h1) -->
-          <h1 class="wordmark">Aurora</h1>
-          <p class="kicker">Moda feminina atemporal</p>
-        </div>
-
         <div class="stage__bottom">
-          <p class="tagline">Feita para os seus dias de calma</p>
-          <p class="lead">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
-          <a class="button" href="#">
-            Ver coleção
+          <p class="tagline grain reveal">Feita para os seus dias de calma</p>
+          <p class="lead reveal">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
+          <a class="button wipe reveal" href="#">
+            Ver promoções
             <svg class="button__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14"></path>
               <path d="m13 6 6 6-6 6"></path>
             </svg>
           </a>
-          <p class="note">Frete grátis acima de R$ 299</p>
         </div>
-
       </div>
+
     </section>
 
   </main>
