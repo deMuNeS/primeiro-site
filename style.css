@@ -11,34 +11,45 @@
 :root {
   /* Cores: nomes dizem o PAPEL da cor, não o valor.
      As "photo-*" foram medidas do fundo da própria foto. */
-  --color-cream:       #FBF6F1;  /* branco quente: textos sobre a foto */
-  --color-ink:         #3B2F2B;  /* marrom escuro: textos sobre vidro claro */
-  --color-ink-muted:   #5C4B46;
-  --color-photo-edge:  #905E42;  /* fundo da foto nas pontas (vinheta) */
-  --color-photo-mid:   #C7957A;  /* fundo da foto no meio */
-  --color-scrim:       45, 33, 29; /* marrom bem escuro (R, G, B) para sombras suaves */
-  --color-footer:      #261B18;  /* fundo do rodapé: o mesmo marrom, ainda mais escuro */
-  --color-cream-muted: rgba(251, 246, 241, 0.68);  /* links do rodapé (contraste ok no escuro) */
+  --color-cream: #fbf6f1; /* branco quente: textos sobre a foto */
+  --color-ink: #3b2f2b; /* marrom escuro: textos sobre vidro claro */
+  --color-ink-muted: #5c4b46;
+  --color-photo-edge: #905e42; /* fundo da foto nas pontas (vinheta) */
+  --color-photo-mid: #c7957a; /* fundo da foto no meio */
+  --color-scrim:
+    45, 33, 29; /* marrom bem escuro (R, G, B) para sombras suaves */
+  --color-footer: #261b18; /* fundo do rodapé: o mesmo marrom, ainda mais escuro */
+  --color-cream-muted: rgba(
+    251,
+    246,
+    241,
+    0.68
+  ); /* links do rodapé (contraste ok no escuro) */
 
   /* Fontes */
   --font-display: "Cormorant", Georgia, serif;
-  --font-body:    "Montserrat", system-ui, sans-serif;
+  --font-body: "Montserrat", system-ui, sans-serif;
 
   /* Escala de espaçamento (múltiplos de 8px) */
-  --space-1: 0.5rem;   /*  8px */
-  --space-2: 1rem;     /* 16px */
-  --space-3: 1.5rem;   /* 24px */
-  --space-4: 2rem;     /* 32px */
+  --space-1: 0.5rem; /*  8px */
+  --space-2: 1rem; /* 16px */
+  --space-3: 1.5rem; /* 24px */
+  --space-4: 2rem; /* 32px */
 
   --radius: 10px;
 
   /* Movimento: um conjunto único de tempos e curvas deixa tudo
      com o mesmo "ritmo". Ease-out = começa rápido, termina suave. */
-  --ease-out:    cubic-bezier(0.22, 0.61, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);  /* passa um pouquinho e volta */
-  --dur-fast:    250ms;   /* hover */
-  --dur-medium:  500ms;   /* preenchimento dos botões */
-  --dur-slow:    1000ms;  /* entrada dos textos */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(
+    0.34,
+    1.56,
+    0.64,
+    1
+  ); /* passa um pouquinho e volta */
+  --dur-fast: 250ms; /* hover */
+  --dur-medium: 500ms; /* preenchimento dos botões */
+  --dur-slow: 1000ms; /* entrada dos textos */
 
   /* Quanto da foto aparece na primeira tela (0.6 = 60%) */
   --visible: 0.6;
@@ -47,30 +58,49 @@
 /* ---------- 2) BASE ---------- */
 
 /* border-box: width inclui padding e borda. Evita contas confusas. */
-*, *::before, *::after { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1rem;            /* 16px: tamanho base legível */
+  font-size: 1rem; /* 16px: tamanho base legível */
   line-height: 1.5;
   color: var(--color-cream);
-  background: var(--color-footer);   /* o que aparece se a página "puxar" além do fim */
+  background: var(
+    --color-footer
+  ); /* o que aparece se a página "puxar" além do fim */
   -webkit-font-smoothing: antialiased;
 }
 
-/* O conteúdo principal fica POR CIMA do rodapé (z-index maior) e deixa embaixo
-   um espaço (margin-bottom) do tamanho do rodapé. É esse espaço que permite
-   rolar até o fim e "levantar a cortina". A sombra dá profundidade. */
+/* Clicar em "Aurora" (home) rola suave até o topo. Só para quem não pediu "menos movimento". */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* O conteúdo principal fica POR CIMA do rodapé (z-index maior). A sombra dá profundidade. */
 main {
   position: relative;
   z-index: 1;
-  margin-bottom: 100vh;
-  margin-bottom: 100svh;
   box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
 }
 
-a { color: inherit; text-decoration: none; }
+/* Depois do <main> vem um espaço vazio do tamanho de uma tela. É ele que permite rolar
+   até o fim e "levantar a cortina": o rodapé fixo aparece nesse espaço. */
+.curtain-space {
+  height: 100vh;
+  height: 100svh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
 
 /* Foco visível: quem navega com Tab precisa ver onde está */
 :focus-visible {
@@ -82,7 +112,8 @@ a { color: inherit; text-decoration: none; }
 /* Esconde na tela, mas leitores de tela ainda leem */
 .visually-hidden {
   position: absolute;
-  width: 1px; height: 1px;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
@@ -91,32 +122,45 @@ a { color: inherit; text-decoration: none; }
 .skip-link {
   position: fixed;
   left: var(--space-2);
-  top: -4rem;                 /* escondido acima da tela */
+  top: -4rem; /* escondido acima da tela */
   padding: var(--space-1) var(--space-2);
   background: var(--color-ink);
   color: var(--color-cream);
   border-radius: var(--radius);
   z-index: 100;
 }
-.skip-link:focus { top: var(--space-1); }
+.skip-link:focus {
+  top: var(--space-1);
+}
 
 /* ---------- 3) BARRA DO TOPO ---------- */
 .topbar {
-  position: fixed;            /* fixa na tela: fica visível o tempo todo */
-  inset: 0 0 auto 0;          /* top/left/right = 0 */
+  position: fixed; /* fixa na tela: fica visível o tempo todo */
+  inset: 0 0 auto 0; /* top/left/right = 0 */
   z-index: 10;
-  display: flex;
-  justify-content: space-between;  /* um grupo na esquerda, outro na direita */
+  /* Grade de 3 colunas: esquerda | meio (só o necessário) | direita.
+     As duas colunas "1fr" têm o MESMO tamanho, por isso o botão do meio fica
+     exatamente no centro da tela, mesmo que os lados tenham tamanhos diferentes. */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: var(--space-2);
-  pointer-events: none;       /* o vazio entre os botões não bloqueia cliques... */
+  pointer-events: none; /* o vazio entre os botões não bloqueia cliques... */
 }
-.topbar > * { pointer-events: auto; }   /* ...mas os botões continuam clicáveis */
+.topbar > * {
+  pointer-events: auto;
+} /* ...mas os botões continuam clicáveis */
 
 .topbar__group {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+}
+.topbar__group:first-child {
+  justify-self: start;
+}
+.topbar__group:last-child {
+  justify-self: end;
 }
 
 /* @property registra uma variável com tipo (número). Só assim o navegador consegue
@@ -134,23 +178,47 @@ a { color: inherit; text-decoration: none; }
   backdrop-filter: blur(14px) saturate(1.15);
   border: 1px solid rgba(255, 255, 255, 0.35);
   border-radius: var(--radius);
+  /* sombrinha bem leve: dá contorno ao vidro quando ele passa sobre fundos claros */
+  box-shadow: 0 2px 14px rgba(var(--color-scrim), 0.12);
   color: var(--color-ink);
   transition: background-color var(--dur-fast) var(--ease-out);
 }
 /* Se o navegador não suportar o desfoque, usamos um fundo mais sólido para manter o contraste */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass { background: rgba(251, 246, 241, 0.92); }
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .glass {
+    background: rgba(251, 246, 241, 0.92);
+  }
 }
 
 .topbar__link {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;           /* alvo de toque confortável */
+  min-height: 44px; /* alvo de toque confortável */
   padding: 0 var(--space-2);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+
+/* Botão home: o nome da marca, no centro do topo. Fonte serifada, como o título. */
+.topbar__home {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  min-height: 44px;
+  /* o espaço entre letras também "sobra" depois da última: compensamos à esquerda para centralizar */
+  padding: 0 var(--space-3) 0 calc(var(--space-3) + 0.2em);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out);
 }
 
 /* ---------- 4) BUSCA ----------
@@ -168,9 +236,10 @@ a { color: inherit; text-decoration: none; }
 /* Foco suave: em vez de um contorno grosso, a borda fina escurece e um "brilho" de
    3px aparece devagar (transition de 450ms). É só um fade de cor e sombra, bem leve. */
 .search {
-  transition: background-color var(--dur-fast) var(--ease-out),
-              border-color 450ms var(--ease-out),
-              box-shadow 450ms var(--ease-out);
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color 450ms var(--ease-out),
+    box-shadow 450ms var(--ease-out);
 }
 .search:focus-within {
   background: rgba(251, 246, 241, 0.88);
@@ -186,9 +255,10 @@ a { color: inherit; text-decoration: none; }
   width: 0;
   margin-right: 0;
   opacity: 0;
-  transition: width 400ms var(--ease-out),
-              margin-right 400ms var(--ease-out),
-              opacity 300ms var(--ease-out);
+  transition:
+    width 400ms var(--ease-out),
+    margin-right 400ms var(--ease-out),
+    opacity 300ms var(--ease-out);
 }
 .search:focus-within .search__icon,
 .search:has(.search__input:not(:placeholder-shown)) .search__icon {
@@ -196,12 +266,15 @@ a { color: inherit; text-decoration: none; }
   margin-right: var(--space-1);
   opacity: 1;
 }
-.search__handle { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.search__handle {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
 
 .search__field {
   position: relative;
   flex: 1;
-  min-width: 0;               /* deixa o campo encolher dentro do flex */
+  min-width: 0; /* deixa o campo encolher dentro do flex */
   height: 100%;
   display: flex;
   align-items: center;
@@ -216,11 +289,19 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.8125rem;
   color: inherit;
 }
-.search__input:focus-visible { outline: none; box-shadow: none; }
-.search__input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }  /* esconde o "x" azul do Chrome */
+.search__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.search__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+} /* esconde o "x" azul do Chrome */
 
 /* Com o campo vazio, escondemos o cursor nativo e mostramos o nosso (igual, mas animado) */
-.search__input:placeholder-shown { caret-color: transparent; }
+.search__input:placeholder-shown {
+  caret-color: transparent;
+}
 
 .search__label {
   position: absolute;
@@ -228,9 +309,10 @@ a { color: inherit; text-decoration: none; }
   font-size: 0.8125rem;
   color: var(--color-ink-muted);
   pointer-events: none;
-  transform-origin: 0 50%;    /* o texto se espreme em direção ao lado esquerdo */
-  transition: transform 420ms var(--ease-out),
-              opacity 220ms var(--ease-out) 200ms;
+  transform-origin: 0 50%; /* o texto se espreme em direção ao lado esquerdo */
+  transition:
+    transform 420ms var(--ease-out),
+    opacity 220ms var(--ease-out) 200ms;
 }
 /* Focado OU já com texto digitado: o rótulo some (vira a barrinha) */
 .search__input:focus ~ .search__label,
@@ -255,24 +337,32 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* A lupa: ao aparecer, gira com "mola" e o cabinho é desenhado */
-.search:focus-within .search__icon   { animation: lens-pop 700ms var(--ease-spring); }
-.search:focus-within .search__handle { animation: draw 500ms var(--ease-out) 180ms backwards; }
+.search:focus-within .search__icon {
+  animation: lens-pop 700ms var(--ease-spring);
+}
+.search:focus-within .search__handle {
+  animation: draw 500ms var(--ease-out) 180ms backwards;
+}
 
 /* ---------- 5) PALCO E FOTO ----------
    Truque principal: o palco é MAIS ALTO que a tela.
    Se a tela mostra 60% da foto, a foto tem 100% ÷ 0,6 ≈ 167% da altura da tela.
    Os outros 40% aparecem conforme você rola. */
 .stage {
-  --stage-h: calc(100vh / var(--visible));            /* fallback p/ navegadores antigos */
-  --stage-h: calc(100svh / var(--visible));           /* svh = altura "pequena" do celular, não pula */
+  --stage-h: calc(100vh / var(--visible)); /* fallback p/ navegadores antigos */
+  --stage-h: calc(
+    100svh / var(--visible)
+  ); /* svh = altura "pequena" do celular, não pula */
   position: relative;
   height: var(--stage-h);
   /* Preenche as laterais com as cores do fundo da foto (vinheta: escuro, claro, escuro) */
-  background: linear-gradient(180deg,
+  background: linear-gradient(
+    180deg,
     var(--color-photo-edge) 0%,
     var(--color-photo-mid) 40%,
     var(--color-photo-mid) 60%,
-    var(--color-photo-edge) 100%);
+    var(--color-photo-edge) 100%
+  );
 }
 
 /* A foto mantém a proporção 2:3. Em tela larga fica centralizada e as laterais
@@ -297,15 +387,27 @@ a { color: inherit; text-decoration: none; }
 /* Em telas largas, as bordas da foto se dissolvem no fundo (sem "linha" de corte) */
 @media (min-aspect-ratio: 10/9) {
   .stage__photo {
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
-    mask-image: linear-gradient(to right, transparent 0, #000 18%, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18%,
+      #000 82%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 18%,
+      #000 82%,
+      transparent 100%
+    );
   }
 }
 
 /* Título: posição ABSOLUTA dentro do palco = ele rola junto com a foto (preso a ela). */
 .stage__title {
   position: absolute;
-  top: max(5rem, 5.5%);       /* % aqui é da altura do palco (a foto inteira) */
+  top: max(5rem, 5.5%); /* % aqui é da altura do palco (a foto inteira) */
   left: 0;
   right: 0;
   z-index: 1;
@@ -322,21 +424,32 @@ a { color: inherit; text-decoration: none; }
   height: 100svh;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;        /* texto na parte de baixo */
+  justify-content: flex-end; /* texto na parte de baixo */
   z-index: 2;
   pointer-events: none;
 }
-.stage__overlay > * { position: relative; z-index: 1; }
-.stage__overlay a { pointer-events: auto; }
+.stage__overlay > * {
+  position: relative;
+  z-index: 1;
+}
+.stage__overlay a {
+  pointer-events: auto;
+}
 
 /* Sombra suave embaixo: garante que o texto claro seja legível
    em qualquer parte da foto que passe por trás. */
 .stage__overlay::after {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   height: 60%;
-  background: linear-gradient(to top, rgba(var(--color-scrim), 0.6), rgba(var(--color-scrim), 0));
+  background: linear-gradient(
+    to top,
+    rgba(var(--color-scrim), 0.6),
+    rgba(var(--color-scrim), 0)
+  );
   pointer-events: none;
   z-index: 0;
 }
@@ -355,7 +468,9 @@ a { color: inherit; text-decoration: none; }
   text-transform: uppercase;
   color: var(--color-cream);
 }
-.letter { display: inline-block; }   /* necessário para a letra poder se mover */
+.letter {
+  display: inline-block;
+} /* necessário para a letra poder se mover */
 
 .kicker {
   margin: var(--space-1) 0 0;
@@ -388,7 +503,7 @@ a { color: inherit; text-decoration: none; }
 
 .lead {
   margin: var(--space-1) 0 var(--space-3);
-  max-width: 28rem;           /* linhas curtas leem melhor */
+  max-width: 28rem; /* linhas curtas leem melhor */
   font-size: 0.9375rem;
   color: var(--color-cream);
 }
@@ -400,8 +515,12 @@ a { color: inherit; text-decoration: none; }
    O @supports garante que, num navegador sem esse recurso, o texto continua visível. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .noise {
-    background-image: url("imagens/noise.svg"), linear-gradient(var(--color-cream), var(--color-cream));
-    background-size: 240px 240px, auto;
+    background-image:
+      url("imagens/noise.svg"),
+      linear-gradient(var(--color-cream), var(--color-cream));
+    background-size:
+      240px 240px,
+      auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -416,8 +535,8 @@ a { color: inherit; text-decoration: none; }
    O truque é trocar o transform-origin entre entrar e sair. */
 .wipe {
   position: relative;
-  isolation: isolate;        /* cria uma "camada" própria, para o preenchimento ficar ATRÁS do texto */
-  overflow: hidden;          /* o preenchimento não escapa dos cantos arredondados */
+  isolation: isolate; /* cria uma "camada" própria, para o preenchimento ficar ATRÁS do texto */
+  overflow: hidden; /* o preenchimento não escapa dos cantos arredondados */
 }
 .wipe::before {
   content: "";
@@ -429,20 +548,31 @@ a { color: inherit; text-decoration: none; }
   transform-origin: right;
   transition: transform var(--dur-medium) var(--ease-out);
 }
-.wipe:focus-visible::before {         /* teclado: mesmo destaque do mouse */
+.wipe:focus-visible::before {
+  /* teclado: mesmo destaque do mouse */
   transform: scaleX(1);
   transform-origin: left;
 }
-.wipe:focus-visible { color: var(--wipe-text, var(--color-cream)); }
+.wipe:focus-visible {
+  color: var(--wipe-text, var(--color-cream));
+}
 
 /* Só em dispositivos com mouse (no celular o "hover" fica grudado depois do toque) */
 @media (hover: hover) {
-  .wipe:hover::before { transform: scaleX(1); transform-origin: left; }
-  .wipe:hover { color: var(--wipe-text, var(--color-cream)); }
+  .wipe:hover::before {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .wipe:hover {
+    color: var(--wipe-text, var(--color-cream));
+  }
 }
 
-.topbar__link.wipe { transition: color var(--dur-fast) var(--ease-out) 100ms,
-                                 background-color var(--dur-fast) var(--ease-out); }
+.topbar__link.wipe {
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out);
+}
 
 /* Botão principal: transparente, com contorno. Ao passar o mouse, o creme o preenche. */
 .button {
@@ -465,15 +595,288 @@ a { color: inherit; text-decoration: none; }
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color var(--dur-fast) var(--ease-out) 100ms,
-              transform var(--dur-fast) var(--ease-out);
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    transform var(--dur-fast) var(--ease-out);
 }
-.button:active { transform: scale(0.98); }
+.button:active {
+  transform: scale(0.98);
+}
 
-.button__arrow { transition: transform var(--dur-medium) var(--ease-out); }
-.button:focus-visible .button__arrow { transform: translateX(4px); }
+.button__arrow {
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+.button:focus-visible .button__arrow {
+  transform: translateX(4px);
+}
 @media (hover: hover) {
-  .button:hover .button__arrow { transform: translateX(4px); }
+  .button:hover .button__arrow {
+    transform: translateX(4px);
+  }
+}
+
+/* ---------- SEGUNDA SEÇÃO: MAIS VENDIDOS ----------
+   Fundo: começa na cor da borda da foto (terracota) e clareia até o creme. Assim a foto
+   "escorre" para dentro da seção, sem corte seco. */
+.showcase {
+  /* Largura de cada peça: acompanha a ALTURA da tela (37svh) para a vitrine caber inteira,
+     com mínimo de 13,5rem e máximo de 25rem; e nunca passa de 68% da largura (celular). */
+  --card-w: min(clamp(13.5rem, 37svh, 25rem), 68vw);
+  --side-opacity: 0.45; /* peças dos lados ficam "apagadas" */
+  position: relative;
+  padding: 9rem 0 6rem;
+  background: linear-gradient(
+    180deg,
+    var(--color-photo-edge) 0,
+    var(--color-cream) 16rem
+  );
+  color: var(--color-ink);
+}
+.showcase :focus-visible {
+  outline-color: var(--color-ink);
+} /* o contorno creme sumiria no fundo claro */
+
+.showcase__head {
+  padding: 0 var(--space-3);
+  text-align: center;
+}
+.showcase__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.showcase__title .appear {
+  display: inline-block;
+} /* transform só funciona em elementos que não são "inline" */
+.showcase__rule {
+  display: block;
+  width: 4rem;
+  height: 1px;
+  margin: var(--space-3) auto var(--space-2);
+  background: currentColor;
+  opacity: 0.5;
+}
+.showcase__lead {
+  margin: 0 auto;
+  max-width: 26rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+  text-wrap: balance; /* quebra de linha equilibrada: sem palavra sozinha na segunda linha */
+}
+
+/* --- Carrossel ---
+   Sem JavaScript: uma fileira que rola de lado (com "imã" nas peças).
+   Com JavaScript (classe .js no <html>): as peças ficam empilhadas no centro e cada uma
+   é deslocada por --offset (-1 esquerda, 0 centro, 1 direita) que o script calcula. */
+.carousel {
+  margin-top: var(--space-4);
+  overflow-x: clip; /* as peças dos lados não podem criar rolagem horizontal na página */
+}
+.carousel__track {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.slide {
+  flex: 0 0 var(--card-w);
+  scroll-snap-align: center;
+}
+
+.js .carousel__track {
+  position: relative;
+  display: block;
+  height: calc(var(--card-w) * 1.5 + 10rem); /* foto 2:3 + legenda */
+  padding: 0;
+  overflow: visible;
+  touch-action: pan-y; /* no celular: arrastar de lado troca a peça, de cima/baixo rola a página */
+}
+.js .slide {
+  /* --offset: posição (-1, 0, 1). --dist: distância do centro (0 ou 1).
+     Os valores abaixo valem até o script rodar; depois ele reescreve. */
+  --offset: 0;
+  --dist: 0;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  z-index: calc(3 - var(--dist));
+  /* centraliza (-50%), desloca para o lado, e encolhe um pouco quem não está no centro */
+  transform: translateX(
+      calc(-50% + var(--offset) * (var(--card-w) * 0.92 + 2rem))
+    )
+    scale(calc(1 - var(--dist) * 0.16));
+  transform-origin: 50% calc(var(--card-w) * 0.75); /* centro da FOTO, não da legenda */
+  opacity: calc(1 - var(--dist) * (1 - var(--side-opacity)));
+  transition:
+    transform 800ms var(--ease-out),
+    opacity 800ms var(--ease-out);
+  cursor: pointer;
+}
+.js .slide:nth-child(2) {
+  --offset: 1;
+  --dist: 1;
+}
+.js .slide:nth-child(3) {
+  --offset: -1;
+  --dist: 1;
+}
+.js .slide.is-active {
+  cursor: auto;
+}
+/* A peça que "dá a volta" (esquerda → direita) passa por trás da central: some e volta */
+.js .slide.is-wrapping {
+  animation: wrap-fade 800ms var(--ease-out);
+}
+
+.product__media {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-photo-mid); /* cor de espera enquanto a foto carrega */
+  box-shadow: 0 26px 50px -24px rgba(var(--color-scrim), 0.5);
+}
+.product__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1400ms var(--ease-out);
+}
+@media (hover: hover) {
+  .slide.is-active:hover .product__media img {
+    transform: scale(1.04);
+  }
+}
+.product__rank {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.product__info {
+  padding-top: var(--space-2);
+}
+.product__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.product__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  /* acompanha a largura da peça: 28px na maior, 22px na menor */
+  font-size: clamp(1.375rem, calc(var(--card-w) * 0.085), 1.75rem);
+  line-height: 1.1;
+}
+.product__price {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.product__meta {
+  margin: 0.25rem 0 var(--space-2);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* Variação do botão para fundo claro: contorno marrom; no hover o marrom preenche */
+.button--ink {
+  --wipe-fill: var(--color-ink);
+  --wipe-text: var(--color-cream);
+  width: 100%;
+  min-height: 44px;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-color: rgba(var(--color-scrim), 0.45);
+  color: var(--color-ink);
+}
+
+/* Controles: anterior · contador · próximo */
+.carousel__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+html:not(.js) .carousel__controls {
+  display: none;
+} /* sem script os botões não funcionam: escondemos */
+.round-btn {
+  --wipe-fill: var(--color-ink);
+  --wipe-text: var(--color-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid rgba(var(--color-scrim), 0.35);
+  border-radius: 50%;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    transform var(--dur-fast) var(--ease-out);
+}
+.round-btn:active {
+  transform: scale(0.94);
+}
+.carousel__count {
+  min-width: 5rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  font-variant-numeric: tabular-nums; /* números do mesmo tamanho: o contador não "dança" */
+}
+
+/* ---------- ANIMAÇÃO DE APARECIMENTO AO ROLAR ----------
+   O script liga "is-in" no grupo [data-appear] quando ele entra na tela.
+   Antes disso (e só com JavaScript ligado) os ".appear" ficam invisíveis. */
+.js [data-appear]:not(.is-in) .appear {
+  opacity: 0;
+}
+.js [data-appear]:not(.is-in) .showcase__rule {
+  transform: scaleX(0);
+}
+[data-appear].is-in .appear {
+  animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards;
+}
+[data-appear].is-in .product.appear {
+  animation-name: card-in;
+  animation-duration: 1200ms;
+}
+[data-appear].is-in .showcase__rule {
+  animation: line-in 1200ms var(--ease-out) 350ms backwards;
+}
+/* Ordem: título → linha → frase; depois as peças uma a uma → controles */
+.showcase__head .appear {
+  --delay: calc(var(--i) * 150ms);
+}
+.carousel .appear {
+  --delay: calc(250ms + var(--i) * 180ms);
 }
 
 /* ---------- RODAPÉ (cortina) ----------
@@ -481,7 +884,7 @@ a { color: inherit; text-decoration: none; }
    Só fica visível quando o <main> sobe. */
 .site-footer {
   position: fixed;
-  inset: auto 0 0 0;            /* colado embaixo, esquerda e direita */
+  inset: auto 0 0 0; /* colado embaixo, esquerda e direita */
   height: 100vh;
   height: 100svh;
   z-index: 0;
@@ -495,7 +898,7 @@ a { color: inherit; text-decoration: none; }
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;                   /* por cima da imagem, por baixo do conteúdo */
+  z-index: 1; /* por cima da imagem, por baixo do conteúdo */
   background-image: url("imagens/noise.svg");
   background-size: 240px 240px;
   opacity: 0.1;
@@ -512,27 +915,28 @@ a { color: inherit; text-decoration: none; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.3;
+  opacity: 0.08;
   pointer-events: none;
 }
 
 .site-footer__inner {
   position: relative;
-  z-index: 2;                   /* camadas: imagem (0) < noise (1) < conteúdo (2) */
+  z-index: 2; /* camadas: imagem (0) < noise (1) < conteúdo (2) */
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: 5rem var(--space-3) var(--space-3);   /* 5rem de cima: espaço do menu fixo */
+  padding: 5rem var(--space-3) var(--space-3); /* 5rem de cima: espaço do menu fixo */
 }
 
 /* --- Topo: inscrição + redes sociais --- */
 .footer-top {
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-areas: "text social"
-                       "form form";
+  grid-template-areas:
+    "text social"
+    "form form";
   gap: var(--space-2) var(--space-3);
   align-items: start;
 }
@@ -565,10 +969,13 @@ a { color: inherit; text-decoration: none; }
   font: inherit;
   font-size: 0.8125rem;
   /* A borda e o brilho de foco aparecem devagar (veja :focus abaixo) */
-  transition: border-color 450ms var(--ease-out),
-              box-shadow 450ms var(--ease-out);
+  transition:
+    border-color 450ms var(--ease-out),
+    box-shadow 450ms var(--ease-out);
 }
-.newsletter__input::placeholder { color: rgba(251, 246, 241, 0.6); }
+.newsletter__input::placeholder {
+  color: rgba(251, 246, 241, 0.6);
+}
 /* Foco: borda fina fica creme e surge um brilho suave de 3px.
    Tiramos o contorno padrão (outline) porque este brilho já cumpre o papel de mostrar o foco. */
 .newsletter__input:focus,
@@ -587,7 +994,9 @@ a { color: inherit; text-decoration: none; }
 
 /* Variação do botão: sólido (creme), para fundo escuro */
 .button--solid {
-  --wipe-fill: var(--color-photo-mid);   /* no hover, terracota claro entra por cima */
+  --wipe-fill: var(
+    --color-photo-mid
+  ); /* no hover, terracota claro entra por cima */
   --wipe-text: var(--color-ink);
   background: var(--color-cream);
   border-color: var(--color-cream);
@@ -644,13 +1053,14 @@ a { color: inherit; text-decoration: none; }
   /* Efeito de relevo (entalhado): letra mais escura que o fundo, com um fio de luz
      embaixo e uma sombra em cima. Os valores baixos de opacidade mantêm tudo sutil. */
   color: rgba(20, 13, 11, 0.5);
-  text-shadow: 0 1px 0 rgba(251, 246, 241, 0.12),
-               0 -1px 0 rgba(0, 0, 0, 0.35);
+  text-shadow:
+    0 1px 0 rgba(251, 246, 241, 0.12),
+    0 -1px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* --- Colunas (Loja / Suporte): ocupam toda a largura da parte de baixo --- */
 .footer-columns {
-  margin-top: auto;             /* empurra tudo que vem depois para o fundo */
+  margin-top: auto; /* empurra tudo que vem depois para o fundo */
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-4) var(--space-3);
@@ -678,7 +1088,7 @@ a { color: inherit; text-decoration: none; }
 .footer-link {
   position: relative;
   display: inline-block;
-  padding: 6px 0;               /* alvo de clique maior que o texto */
+  padding: 6px 0; /* alvo de clique maior que o texto */
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -689,18 +1099,30 @@ a { color: inherit; text-decoration: none; }
 .footer-link::after {
   content: "";
   position: absolute;
-  left: 0; right: 0; bottom: 3px;
+  left: 0;
+  right: 0;
+  bottom: 3px;
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
   transform-origin: right;
   transition: transform var(--dur-medium) var(--ease-out);
 }
-.footer-link:focus-visible { color: var(--color-cream); }
-.footer-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+.footer-link:focus-visible {
+  color: var(--color-cream);
+}
+.footer-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
 @media (hover: hover) {
-  .footer-link:hover { color: var(--color-cream); }
-  .footer-link:hover::after { transform: scaleX(1); transform-origin: left; }
+  .footer-link:hover {
+    color: var(--color-cream);
+  }
+  .footer-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
 }
 
 /* --- Barra final: endereço, e-mail e copyright --- */
@@ -717,120 +1139,271 @@ a { color: inherit; text-decoration: none; }
   text-transform: uppercase;
   color: var(--color-cream-muted);
 }
-.footer-bottom p { margin: 0; }
-.footer-bottom address { font-style: normal; }
-.footer-bottom .footer-link { text-transform: none; letter-spacing: 0.04em; }
+.footer-bottom p {
+  margin: 0;
+}
+.footer-bottom address {
+  font-style: normal;
+}
+.footer-bottom .footer-link {
+  text-transform: none;
+  letter-spacing: 0.04em;
+}
 
 /* Modo "rodapé comum": ligado pelo script.js quando o rodapé não cabe na tela
    (janelas muito baixas). Sem cortina: ele fica no fim da página e rola normalmente. */
-.footer-static .site-footer { position: relative; height: auto; overflow: visible; }
-.footer-static main { margin-bottom: 0; }
-.footer-static .site-footer__inner { animation: none; transform: none; }
+.footer-static .site-footer {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+.footer-static .curtain-space {
+  display: none; /* sem cortina, não precisa do espaço extra */
+}
 
 /* ---------- 8) ANIMAÇÕES ----------
    @keyframes descreve o "de → para". A propriedade animation aplica.
    "backwards" = o estado inicial vale durante o atraso, e depois a animação
    termina e o elemento volta ao seu estilo normal. */
-@keyframes rise {              /* surge subindo e se focando */
-  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
-  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
+@keyframes rise {
+  /* surge subindo e se focando */
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
-@keyframes letter-in {         /* letra do título: sobe um pouco mais, com desfoque */
-  from { opacity: 0; transform: translateY(0.18em); filter: blur(12px); }
-  to   { opacity: 1; transform: translateY(0);      filter: blur(0); }
+@keyframes letter-in {
+  /* letra do título: sobe um pouco mais, com desfoque */
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
 }
 @keyframes fade-in {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes card-in {
+  /* peça da vitrine: sobe de mais longe, desfocada, e "assenta" */
+  from {
+    opacity: 0;
+    transform: translateY(56px) scale(0.97);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes line-in {
+  /* a linha fininha embaixo do título é "desenhada" do centro para as pontas */
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes wrap-fade {
+  /* peça que muda de lado: some no meio do caminho e reaparece (0.45 = --side-opacity) */
+  0% {
+    opacity: 0.45;
+  }
+  35%,
+  65% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.45;
+  }
 }
 
 /* Ordem de entrada, de cima para baixo. Cada elemento tem seu atraso (--delay).
    Os de dentro de listas usam --i (0, 1, 2...) para calcular o atraso sozinhos. */
-.stage__photo { animation: fade-in 1600ms var(--ease-out) backwards; }
+.stage__photo {
+  animation: fade-in 1600ms var(--ease-out) backwards;
+}
 
-.reveal { animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards; }
+.reveal {
+  animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards;
+}
 
-.topbar .reveal   { --delay: calc(300ms + var(--i) * 130ms); }   /* 300, 430, 560, 690ms */
-.wordmark .letter { --delay: calc(1000ms + var(--i) * 110ms);    /* 1000 ... 1550ms */
-                    animation: letter-in 1200ms var(--ease-out) var(--delay) backwards; }
-.kicker           { --delay: 1900ms; }
-.tagline          { --delay: 2150ms; }
-.lead             { --delay: 2350ms; }
-.stage__bottom .button { --delay: 2550ms; }
+.topbar .reveal {
+  --delay: calc(300ms + var(--i) * 130ms);
+} /* 300, 430, 560, 690ms */
+.wordmark .letter {
+  --delay: calc(1000ms + var(--i) * 110ms); /* 1000 ... 1550ms */
+  animation: letter-in 1200ms var(--ease-out) var(--delay) backwards;
+}
+.kicker {
+  --delay: 1900ms;
+}
+.tagline {
+  --delay: 2150ms;
+}
+.lead {
+  --delay: 2350ms;
+}
+.stage__bottom .button {
+  --delay: 2550ms;
+}
 
 /* Textos com noise: entrada + noise rodando ao mesmo tempo
    (vírgula = duas animações no mesmo elemento) */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .reveal.noise {
-    animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards,
-               noise 0.9s steps(1) infinite;
+    animation:
+      rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards,
+      noise 0.9s steps(1) infinite;
   }
   .wordmark .letter.noise {
-    animation: letter-in 1200ms var(--ease-out) var(--delay) backwards,
-               noise 0.9s steps(1) infinite;
+    animation:
+      letter-in 1200ms var(--ease-out) var(--delay) backwards,
+      noise 0.9s steps(1) infinite;
   }
 }
 
 /* Noise: o ruído "pula" de posição ~11 vezes por segundo.
    steps(1) = sem transição suave entre os quadros. */
 @keyframes noise {
-  0%   { background-position:    0px    0px, 0 0; }
-  10%  { background-position:  -37px   22px, 0 0; }
-  20%  { background-position:   61px  -45px, 0 0; }
-  30%  { background-position:  -80px  -17px, 0 0; }
-  40%  { background-position:   29px   74px, 0 0; }
-  50%  { background-position:  -52px   -8px, 0 0; }
-  60%  { background-position:   90px   39px, 0 0; }
-  70%  { background-position:  -14px  -66px, 0 0; }
-  80%  { background-position:   47px   -3px, 0 0; }
-  90%  { background-position:  -71px   55px, 0 0; }
-  100% { background-position:    0px    0px, 0 0; }
+  0% {
+    background-position:
+      0px 0px,
+      0 0;
+  }
+  10% {
+    background-position:
+      -37px 22px,
+      0 0;
+  }
+  20% {
+    background-position:
+      61px -45px,
+      0 0;
+  }
+  30% {
+    background-position:
+      -80px -17px,
+      0 0;
+  }
+  40% {
+    background-position:
+      29px 74px,
+      0 0;
+  }
+  50% {
+    background-position:
+      -52px -8px,
+      0 0;
+  }
+  60% {
+    background-position:
+      90px 39px,
+      0 0;
+  }
+  70% {
+    background-position:
+      -14px -66px,
+      0 0;
+  }
+  80% {
+    background-position:
+      47px -3px,
+      0 0;
+  }
+  90% {
+    background-position:
+      -71px 55px,
+      0 0;
+  }
+  100% {
+    background-position:
+      0px 0px,
+      0 0;
+  }
 }
 
 /* Busca */
 @keyframes caret-blink {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 @keyframes lens-pop {
-  0%   { transform: rotate(-60deg) scale(0.3); }
-  55%  { transform: rotate(10deg)  scale(1.25); }
-  100% { transform: rotate(0)      scale(1); }
+  0% {
+    transform: rotate(-60deg) scale(0.3);
+  }
+  55% {
+    transform: rotate(10deg) scale(1.25);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
 }
-@keyframes draw {              /* o cabo da lupa é "desenhado" de novo */
-  from { stroke-dashoffset: 1; }
-  to   { stroke-dashoffset: 0; }
+@keyframes draw {
+  /* o cabo da lupa é "desenhado" de novo */
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-/* A CORTINA (duas animações ao mesmo tempo):
-   1) o <main> sobe com a rolagem normal da página;
-   2) o conteúdo do rodapé desce de leve ("-14%" → 0) enquanto é revelado.
-   O "relógio" é a rolagem. O rodapé só se mexe no último trecho (a partir de
-   1 - 0.6 = 40% da rolagem), quando a foto já acabou. */
-@keyframes footer-rise {
-  from { transform: translateY(-14%); }
-  to   { transform: translateY(0); }
+/* A CORTINA: o rodapé fica PARADO, fixo embaixo. Quem se mexe é o <main>, que sobe com a
+   rolagem normal e vai descobrindo o rodapé.
+   Único efeito ligado à rolagem: o vidro do menu fica mais "leitoso" sobre o fundo escuro.
+   O "relógio" dessa animação é o .curtain-space (view-timeline): ela começa quando o espaço
+   entra na tela e termina quando ele a preenche, ou seja, só durante a revelação do rodapé,
+   não importa quantas seções existam acima. */
+@keyframes glass-denser {
+  from {
+    --glass-alpha: 0.72;
+  }
+  to {
+    --glass-alpha: 0.9;
+  }
 }
-@keyframes glass-denser {      /* o vidro do menu fica mais "leitoso" sobre o escuro */
-  from { --glass-alpha: 0.72; }
-  to   { --glass-alpha: 0.9; }
-}
-@supports (animation-timeline: scroll()) {
-  .site-footer__inner {
-    animation: footer-rise linear both;
-    animation-timeline: scroll(root);
-    animation-range: calc((1 - var(--visible)) * 100%) 100%;
+@supports (animation-timeline: view()) and (timeline-scope: --a) {
+  body {
+    timeline-scope: --footer-reveal; /* deixa o menu "enxergar" o relógio do espaço */
+  }
+  .curtain-space {
+    view-timeline: --footer-reveal block;
   }
   .topbar {
     animation: glass-denser linear both;
-    animation-timeline: scroll(root);
-    animation-range: calc((1 - var(--visible)) * 100%) 100%;
+    animation-timeline: --footer-reveal;
+    animation-range: entry 0% entry 100%;
   }
 }
 
 /* Quem pede "menos movimento" no sistema operacional não vê animações */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -841,40 +1414,115 @@ a { color: inherit; text-decoration: none; }
 
 /* Janelas estreitas (celular) */
 @media (max-width: 640px) {
-  .topbar { padding: var(--space-1); }
-  .topbar__group { gap: 4px; }
-  .topbar__link { font-size: 0.6875rem; letter-spacing: 0.04em; padding: 0 var(--space-1); }
-  .search { min-width: 6.5rem; width: 28vw; padding: 0 var(--space-1); }
+  .topbar {
+    padding: var(--space-1);
+  }
+  .topbar__group {
+    gap: 4px;
+  }
+  .topbar__link {
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    padding: 0 var(--space-1);
+  }
+  .search {
+    min-width: 6.5rem;
+    width: 28vw;
+    padding: 0 var(--space-1);
+  }
   .search__input,
-  .search__label { font-size: 1rem; }   /* 16px evita o zoom automático do iPhone */
+  .search__label {
+    font-size: 1rem;
+  } /* 16px evita o zoom automático do iPhone */
 }
 
 /* Janelas MUITO estreitas: o menu precisa caber sem vazar */
 @media (max-width: 400px) {
-  .topbar__link { font-size: 0.625rem; letter-spacing: 0.02em; padding: 0 6px; }
-  .search { min-width: 5.5rem; }
+  .topbar__link {
+    font-size: 0.625rem;
+    letter-spacing: 0.02em;
+    padding: 0 6px;
+  }
+  .search {
+    min-width: 5.5rem;
+  }
+}
+
+/* Telas pequenas: não cabem 5 botões numa linha só. O menu vira 2 linhas:
+   em cima o "Aurora" (home), embaixo busca/ver tudo à esquerda e carrinho/conta à direita. */
+@media (max-width: 720px) {
+  .topbar {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "home home"
+      "left right";
+    row-gap: 4px;
+  }
+  .topbar__home {
+    grid-area: home;
+    min-height: 36px;
+    padding: 0 var(--space-2) 0 calc(var(--space-2) + 0.2em);
+    font-size: 1rem;
+  }
+  .topbar__group:first-child {
+    grid-area: left;
+  }
+  .topbar__group:last-child {
+    grid-area: right;
+  }
+  .stage__title {
+    top: 7.5rem;
+  } /* desce o título para não ficar embaixo da segunda linha do menu */
+  .showcase {
+    padding-top: 8rem;
+  }
 }
 
 /* Rodapé no celular: colunas uma sobre a outra */
 @media (max-width: 640px) {
-  .site-footer__inner { padding: 4.5rem var(--space-2) var(--space-2); gap: var(--space-3); }
-  .footer-columns { grid-template-columns: 1fr; gap: var(--space-3); }
-  .newsletter__input { height: 44px; font-size: 1rem; }      /* 16px: evita zoom no iPhone */
-  .newsletter .button { min-height: 44px; }                 /* alvo de toque confortável */
-  .footer-col__title { font-size: 1.5rem; }
-  .footer-bottom { flex-direction: column; align-items: flex-start; }
+  .site-footer__inner {
+    padding: 6.5rem var(--space-2) var(--space-2); /* 6,5rem: o menu agora tem 2 linhas */
+    gap: var(--space-2);
+  }
+  .footer-columns {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+  .newsletter__input {
+    height: 44px;
+    font-size: 1rem;
+  } /* 16px: evita zoom no iPhone */
+  .newsletter .button {
+    min-height: 44px;
+  } /* alvo de toque confortável */
+  .footer-col__title {
+    font-size: 1.5rem;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 /* Celulares bem pequenos (iPhone SE antigo etc.) */
 @media (max-width: 340px) {
-  .topbar__link { padding: 0 5px; }
-  .search { min-width: 4.5rem; }
-  .stage__title { top: 4.5rem; }       /* sobe o título para não tocar o cabelo da modelo */
+  .topbar__link {
+    padding: 0 5px;
+  }
+  .search {
+    min-width: 4.5rem;
+  }
 }
 
 /* Janelas BAIXAS (ex.: navegador com muitas barras): compacta o texto de baixo */
 @media (max-height: 620px) {
-  .lead { display: none; }
-  .tagline { font-size: clamp(1.5rem, 3vw, 2.25rem); }
-  .stage__bottom { padding-bottom: var(--space-2); }
+  .lead {
+    display: none;
+  }
+  .tagline {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .stage__bottom {
+    padding-bottom: var(--space-2);
+  }
 }

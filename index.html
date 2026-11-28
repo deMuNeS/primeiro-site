@@ -12,9 +12,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 
+  <!-- Marca a página como "com JavaScript" ANTES de desenhar. O CSS usa isso para só esconder
+       os elementos de animação quando temos certeza de que o script vai mostrá-los depois. -->
+  <script>document.documentElement.classList.add('js');</script>
+
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body id="topo">
 
   <!-- Link para quem navega só com teclado pular direto ao conteúdo -->
   <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -44,6 +48,9 @@
 
       <a class="topbar__link glass wipe reveal" style="--i:1" href="#">Ver tudo</a>
     </div>
+
+    <!-- Botão "home": centralizado no topo, leva ao início da página (#topo = o <body>) -->
+    <a class="topbar__home glass wipe reveal" style="--i:4" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
       <a class="topbar__link glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
@@ -90,11 +97,108 @@
 
     </section>
 
+    <!-- ============ SEGUNDA SEÇÃO: MAIS VENDIDOS (vitrine em carrossel) ============
+         data-appear = grupo de animação: quando ele entra na tela, o script liga a classe
+         "is-in" e todos os ".appear" de dentro aparecem em sequência (--i = ordem). -->
+    <section class="showcase" id="mais-vendidos" aria-labelledby="vitrine-titulo">
+
+      <div class="showcase__head" data-appear>
+        <h2 class="showcase__title" id="vitrine-titulo">
+          <span class="appear" style="--i:0">Mais</span>
+          <span class="appear" style="--i:1">vendidos</span>
+        </h2>
+        <span class="showcase__rule" aria-hidden="true"></span>
+        <p class="showcase__lead appear" style="--i:2">As peças que mais voltam para casa com as nossas clientes.</p>
+      </div>
+
+      <!-- Carrossel. Sem JavaScript vira uma fileira que rola de lado; com JavaScript,
+           uma peça fica no centro e as outras espiam pelos lados. -->
+      <div class="carousel" data-appear role="region" aria-roledescription="carrossel" aria-label="Mais vendidos">
+        <ul class="carousel__track">
+
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="1 de 3">
+            <article class="product appear" style="--i:0">
+              <div class="product__media">
+                <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
+                     style="object-position: 50% 30%"
+                     alt="Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule">
+                <span class="product__rank glass" aria-label="Mais vendido número 1">01</span>
+              </div>
+              <div class="product__info">
+                <div class="product__row">
+                  <h3 class="product__name">Vestido Esmeralda</h3>
+                  <p class="product__price">R$ 2.490</p>
+                </div>
+                <p class="product__meta">Cristais bordados · Capa de tule</p>
+                <a class="button button--ink wipe" href="#">Ver peça</a>
+              </div>
+            </article>
+          </li>
+
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="2 de 3">
+            <article class="product appear" style="--i:1">
+              <div class="product__media">
+                <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
+                     alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
+                <span class="product__rank glass" aria-label="Mais vendido número 2">02</span>
+              </div>
+              <div class="product__info">
+                <div class="product__row">
+                  <h3 class="product__name">Vestido Maré</h3>
+                  <p class="product__price">R$ 790</p>
+                </div>
+                <p class="product__meta">Cetim fluido · Azul-petróleo</p>
+                <a class="button button--ink wipe" href="#">Ver peça</a>
+              </div>
+            </article>
+          </li>
+
+          <li class="slide" role="group" aria-roledescription="slide" aria-label="3 de 3">
+            <article class="product appear" style="--i:2">
+              <div class="product__media">
+                <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
+                     alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
+                <span class="product__rank glass" aria-label="Mais vendido número 3">03</span>
+              </div>
+              <div class="product__info">
+                <div class="product__row">
+                  <h3 class="product__name">Vestido Jardim</h3>
+                  <p class="product__price">R$ 460</p>
+                </div>
+                <p class="product__meta">Bordado floral · Azul-marinho</p>
+                <a class="button button--ink wipe" href="#">Ver peça</a>
+              </div>
+            </article>
+          </li>
+
+        </ul>
+
+        <!-- Controles: anterior · contador · próximo (o script ativa e liga os botões) -->
+        <div class="carousel__controls appear" style="--i:3">
+          <button class="round-btn wipe" type="button" data-prev aria-label="Peça anterior">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>
+          </button>
+          <p class="carousel__count" aria-hidden="true"><span data-current>01</span> / 03</p>
+          <button class="round-btn wipe" type="button" data-next aria-label="Próxima peça">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </button>
+        </div>
+        <!-- Anuncia a troca de peça para leitores de tela -->
+        <p class="visually-hidden" aria-live="polite" data-status></p>
+      </div>
+
+    </section>
+
   </main>
+
+  <!-- Espaço transparente no fim da página: é por onde a "cortina" (o <main>) sobe e mostra o
+       rodapé. Ele também serve de "régua" para o menu escurecer só durante essa revelação. -->
+  <div class="curtain-space" aria-hidden="true"></div>
 
   <!-- ============ RODAPÉ "CORTINA" ============
        Fica FIXO atrás do conteúdo principal. Quando você rola até o fim, o <main>
-       sobe como uma cortina e revela o rodapé que já estava ali embaixo. -->
+       sobe como uma cortina e revela o rodapé que já estava ali embaixo.
+       O conteúdo dele NÃO se mexe: já está no lugar, só é descoberto. -->
   <footer class="site-footer" id="rodape">
     <!-- Imagem decorativa de fundo: alt vazio + aria-hidden = leitores de tela ignoram -->
     <img class="site-footer__bg" src="imagens/aurora.jpg" width="1600" height="1012" alt="" aria-hidden="true" loading="lazy">
