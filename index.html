@@ -46,7 +46,7 @@
         </div>
       </form>
 
-      <a class="topbar__link glass wipe reveal" style="--i:1" href="#">Ver tudo</a>
+      <a class="topbar__link glass wipe reveal" style="--i:1" href="#loja">Ver tudo</a>
     </div>
 
     <!-- Botão "home": centralizado no topo, leva ao início da página (#topo = o <body>) -->
@@ -100,84 +100,133 @@
 
     </section>
 
-    <!-- ============ SEGUNDA SEÇÃO: MAIS VENDIDOS (vitrine em carrossel) ============
-         data-reveal="A B" = aparece conforme a ROLAGEM (não por tempo): o elemento começa
-         invisível em A e fica completo em B, onde 0 = a seção começa a entrar na tela e
-         1 = o bloco da vitrine já está grudado no topo. -->
-    <section class="showcase" id="mais-vendidos" aria-labelledby="vitrine-titulo">
+    <!-- ============ SEGUNDA SEÇÃO: LOJA (esboço) ============
+         Esquerda: filtros. Direita: grade de produtos (os cartões são criados pelo script.js a
+         partir da lista de produtos de lá). Cada cartão aparece conforme você rola (data-scrub).
+         Depois de 4 fileiras há a paginação; trocar de página volta ao começo desta seção. -->
+    <section class="shop" aria-labelledby="loja-titulo">
+
       <!-- Zona de transição: o degradê que liga o fim da primeira seção ao fundo desta -->
-      <div class="showcase__blend" aria-hidden="true"></div>
+      <div class="shop__blend" aria-hidden="true"></div>
 
-      <!-- A seção é MUITO mais alta que a tela. Dentro dela, o ".showcase__pin" fica grudado
-           (sticky) no topo enquanto você rola; o script usa o quanto você já rolou dentro da seção
-           para decidir qual peça está no centro. -->
-      <div class="showcase__pin">
+      <div class="shop__inner" id="loja">
+        <header class="shop__head">
+          <h2 class="shop__title" id="loja-titulo" data-scrub>Loja</h2>
+          <p class="shop__count" data-scrub data-shop-count>24 produtos</p>
+        </header>
 
-        <div class="showcase__head">
-          <h2 class="showcase__title" id="vitrine-titulo">
-            <span data-reveal="0.14 0.4">Mais</span>
-            <span data-reveal="0.24 0.5">vendidos</span>
-          </h2>
-          <span class="showcase__rule" aria-hidden="true" data-reveal="0.4 0.58"></span>
-        </div>
+        <div class="shop__layout">
 
-        <!-- Vitrine. Sem JavaScript vira uma fileira que rola de lado. Com JavaScript, a rolagem
-             da página move as peças: uma no centro, a anterior/próxima espiando pelos lados. -->
-        <div class="carousel">
-          <ul class="carousel__track" aria-label="Mais vendidos">
+          <!-- Filtros (esboço: abrem e fecham, mas ainda não filtram nada).
+               <details>/<summary> é o "acordeão" nativo do HTML: funciona sem JavaScript.
+               No celular o conjunto todo vira um acordeão "Filtros" (veja o script.js). -->
+          <aside aria-label="Filtros de produtos">
+            <details class="filters" open>
+              <summary class="filters__summary">Filtros</summary>
 
-            <li class="slide">
-              <article class="product" data-reveal="0.38 0.72">
-                <div class="product__media">
-                  <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
-                       style="object-position: 50% 30%"
-                       alt="Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule">
+              <details class="filter">
+                <summary>Categoria</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="categoria" value="vestidos"> Vestidos</label>
+                  <label class="option"><input type="checkbox" name="categoria" value="blusas"> Blusas</label>
+                  <label class="option"><input type="checkbox" name="categoria" value="saias"> Saias</label>
+                  <label class="option"><input type="checkbox" name="categoria" value="calcas"> Calças</label>
+                  <label class="option"><input type="checkbox" name="categoria" value="conjuntos"> Conjuntos</label>
                 </div>
-                <div class="product__row">
-                  <h3 class="product__name">Vestido Esmeralda</h3>
-                </div>
-              </article>
-            </li>
+              </details>
 
-            <li class="slide">
-              <article class="product" data-reveal="0.52 0.86">
-                <div class="product__media">
-                  <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
-                       alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
+              <details class="filter">
+                <summary>Tamanho</summary>
+                <div class="filter__chips">
+                  <label class="chip"><input type="checkbox" name="tamanho" value="pp"><span>PP</span></label>
+                  <label class="chip"><input type="checkbox" name="tamanho" value="p"><span>P</span></label>
+                  <label class="chip"><input type="checkbox" name="tamanho" value="m"><span>M</span></label>
+                  <label class="chip"><input type="checkbox" name="tamanho" value="g"><span>G</span></label>
+                  <label class="chip"><input type="checkbox" name="tamanho" value="gg"><span>GG</span></label>
                 </div>
-                <div class="product__row">
-                  <h3 class="product__name">Vestido Maré</h3>
-                </div>
-              </article>
-            </li>
+              </details>
 
-            <li class="slide">
-              <article class="product" data-reveal="0.6 0.95">
-                <div class="product__media">
-                  <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
-                       alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
+              <details class="filter">
+                <summary>Cor</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="cor" value="terracota"> <i class="swatch" style="--c:#b8603f"></i> Terracota</label>
+                  <label class="option"><input type="checkbox" name="cor" value="esmeralda"> <i class="swatch" style="--c:#1f5a45"></i> Esmeralda</label>
+                  <label class="option"><input type="checkbox" name="cor" value="petroleo"> <i class="swatch" style="--c:#14586b"></i> Azul-petróleo</label>
+                  <label class="option"><input type="checkbox" name="cor" value="marinho"> <i class="swatch" style="--c:#1d2a44"></i> Azul-marinho</label>
+                  <label class="option"><input type="checkbox" name="cor" value="areia"> <i class="swatch" style="--c:#d9bba5"></i> Areia</label>
                 </div>
-                <div class="product__row">
-                  <h3 class="product__name">Vestido Jardim</h3>
+              </details>
+
+              <details class="filter">
+                <summary>Preço</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="preco" value="ate-300"> Até R$ 300</label>
+                  <label class="option"><input type="checkbox" name="preco" value="300-600"> R$ 300 a R$ 600</label>
+                  <label class="option"><input type="checkbox" name="preco" value="600-1000"> R$ 600 a R$ 1.000</label>
+                  <label class="option"><input type="checkbox" name="preco" value="1000-mais"> Acima de R$ 1.000</label>
                 </div>
-              </article>
-            </li>
+              </details>
 
-          </ul>
+              <details class="filter">
+                <summary>Desconto</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="desconto" value="10"> A partir de 10%</label>
+                  <label class="option"><input type="checkbox" name="desconto" value="30"> A partir de 30%</label>
+                  <label class="option"><input type="checkbox" name="desconto" value="50"> A partir de 50%</label>
+                </div>
+              </details>
 
-          <!-- Botão do fim da vitrine: só aparece quando a última peça chega ao centro
-               (o script ajusta --more conforme a rolagem). Sem JavaScript fica sempre visível. -->
-          <div class="carousel__more">
-            <a class="button button--ink wipe" href="#">
-              Ver mais
-              <svg class="button__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 12h14"></path>
-                <path d="m13 6 6 6-6 6"></path>
-              </svg>
-            </a>
+              <details class="filter">
+                <summary>Tecido</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="tecido" value="linho"> Linho</label>
+                  <label class="option"><input type="checkbox" name="tecido" value="algodao"> Algodão</label>
+                  <label class="option"><input type="checkbox" name="tecido" value="cetim"> Cetim</label>
+                  <label class="option"><input type="checkbox" name="tecido" value="seda"> Seda</label>
+                </div>
+              </details>
+
+              <details class="filter">
+                <summary>Ocasião</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="ocasiao" value="dia-a-dia"> Dia a dia</label>
+                  <label class="option"><input type="checkbox" name="ocasiao" value="trabalho"> Trabalho</label>
+                  <label class="option"><input type="checkbox" name="ocasiao" value="festa"> Festa</label>
+                  <label class="option"><input type="checkbox" name="ocasiao" value="viagem"> Viagem</label>
+                </div>
+              </details>
+
+              <details class="filter">
+                <summary>Coleção</summary>
+                <div class="filter__options">
+                  <label class="option"><input type="checkbox" name="colecao" value="verao-26"> Verão 26</label>
+                  <label class="option"><input type="checkbox" name="colecao" value="essenciais"> Essenciais</label>
+                  <label class="option"><input type="checkbox" name="colecao" value="atemporais"> Atemporais</label>
+                </div>
+              </details>
+            </details>
+          </aside>
+
+          <!-- Produtos + paginação -->
+          <div class="shop__results">
+            <ul class="grid" data-grid>
+              <!-- os cartões entram aqui (script.js) -->
+            </ul>
+            <noscript><p>Ative o JavaScript para ver os produtos.</p></noscript>
+
+            <nav class="pager" aria-label="Paginação" data-pager>
+              <button class="pager__btn" type="button" data-prev aria-label="Página anterior">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>
+              </button>
+              <button class="pager__btn" type="button" data-page="0">1</button>
+              <button class="pager__btn" type="button" data-page="1">2</button>
+              <button class="pager__btn" type="button" data-next aria-label="Próxima página">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+              </button>
+            </nav>
           </div>
-        </div>
 
+        </div>
       </div>
     </section>
 

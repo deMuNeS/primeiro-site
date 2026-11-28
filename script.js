@@ -3,7 +3,7 @@
    JavaScript só para o que o CSS não consegue fazer sozinho.
    1) rolagem suave (inércia)   2) rodapé "cortina" cabe na tela?
    3) foco no rodapé   4) aparecimento ao rolar   5) botão home
-   6) vitrine guiada pela rolagem
+   6) loja (produtos, páginas e filtros)   7) mapa
    ========================================================= */
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -158,7 +158,8 @@ if (!reducedMotion.matches) {
     const destination = id && document.getElementById(id);
     if (!destination) return;
     event.preventDefault();
-    smoothScrollTo(destination.getBoundingClientRect().top + window.scrollY);
+    const margin = parseFloat(getComputedStyle(destination).scrollMarginTop) || 0; /* espaço do menu fixo */
+    smoothScrollTo(destination.getBoundingClientRect().top + window.scrollY - margin);
   });
 }
 
@@ -204,58 +205,46 @@ function onScrollFrame(callback) {
 }
 
 /* 4) Aparecer CONFORME A ROLAGEM (e não por tempo, nem ao abrir a página).
-      A cada rolagem calculamos --p (0 a 1) para cada elemento; o CSS transforma isso em
-      opacidade/posição/desfoque (veja "APARECER CONFORME A ROLAGEM" no style.css).
-      - [data-reveal="A B"]: itens da vitrine. Usam o progresso da seção inteira (s): o bloco
-        da vitrine entra pela base da tela (s = 0) até ficar grudado no topo (s = 1);
-        cada item aparece entre A e B.
-      - [data-scrub]: itens de seções comuns. Aparecem conforme SOBEM na tela. */
+      A cada rolagem calculamos --p (0 a 1) para cada elemento marcado com data-scrub; o CSS
+      transforma isso em opacidade/posição/desfoque (veja "APARECER CONFORME A ROLAGEM" no
+      style.css). O elemento aparece conforme SOBE na tela e fica completo assim que está
+      inteiro à vista. Atributos opcionais: data-rise (quantos px ele sobe, padrão 32) e
+      data-lag (px de "atraso": usado para escalonar as colunas de uma mesma fileira). */
 const easeInOut = (p) => p * p * (3 - 2 * p); /* "smoothstep": começa e termina devagar */
-const revealPin = document.querySelector(".showcase__pin");
-const revealItems = [...document.querySelectorAll("[data-reveal]")].map(
-  (el) => {
-    const [from, to] = el.dataset.reveal.split(" ").map(Number);
-    return { el, from, to };
-  },
-);
-const scrubItems = [...document.querySelectorAll("[data-scrub]")].map((el) => {
+let scrubItems = [];
+
+function registerScrub(el) {
   const rise = el.dataset.rise === undefined ? 32 : Number(el.dataset.rise);
   el.style.setProperty("--rise", `${rise}px`);
-  return { el, rise, p: 0 };
-});
-const setProgress = (el, p) => el.style.setProperty("--p", p.toFixed(3));
+  scrubItems.push({ el, rise, lag: Number(el.dataset.lag || 0), p: 0 });
+}
+document.querySelectorAll("[data-scrub]").forEach(registerScrub);
 
 function updateReveals() {
-  if (reducedMotion.matches) {
-    /* quem pediu "menos movimento": tudo já aparece completo, sem efeito */
-    [...revealItems, ...scrubItems].forEach(({ el }) => setProgress(el, 1));
-    return;
-  }
+  scrubItems = scrubItems.filter((item) => item.el.isConnected); /* esquece cartões removidos */
   const vh = window.innerHeight;
 
-  if (revealPin) {
-    const s = 1 - clamp(revealPin.getBoundingClientRect().top / vh, 0, 1);
-    revealItems.forEach(({ el, from, to }) =>
-      setProgress(el, easeInOut(clamp((s - from) / (to - from), 0, 1))),
-    );
-  }
-
   scrubItems.forEach((item) => {
-    /* o elemento está deslocado pelo próprio efeito; tiramos o deslocamento para medir
-       onde ele ESTARIA (senão a medida e o efeito ficariam brigando) */
-    const rect = item.el.getBoundingClientRect();
-    const top = rect.top - (1 - item.p) * item.rise;
-    /* O item fica COMPLETO assim que está inteiro na tela (com 24px de folga embaixo), para
-       nunca sobrar texto "pela metade" numa seção que já cabe na tela. Itens muito altos (o mapa)
-       completam quando o topo chega a 60% da altura da tela. */
-    const fullTop = Math.max(vh - rect.height - 24, vh * 0.6);
-    /* Começa a aparecer ~14% da altura da tela antes (ou assim que entra na tela). Curto e ágil. */
-    const startTop = Math.min(fullTop + vh * 0.14, vh * 0.98);
-    item.p = easeInOut(clamp((startTop - top) / (startTop - fullTop), 0, 1));
-    setProgress(item.el, item.p);
+    if (reducedMotion.matches) {
+      /* quem pediu "menos movimento": tudo já aparece completo, sem efeito */
+      item.p = 1;
+    } else {
+      /* o elemento está deslocado pelo próprio efeito; tiramos o deslocamento para medir
+         onde ele ESTARIA (senão a medida e o efeito ficariam brigando) */
+      const rect = item.el.getBoundingClientRect();
+      const top = rect.top - (1 - item.p) * item.rise + item.lag;
+      /* O item fica COMPLETO assim que está inteiro na tela (com 24px de folga embaixo), para
+         nunca sobrar item "pela metade" numa área que já cabe na tela. Itens muito altos (o
+         mapa) completam quando o topo chega a 60% da altura da tela. */
+      const fullTop = Math.max(vh - rect.height - 24, vh * 0.6);
+      /* Começa a aparecer ~14% da altura da tela antes (ou assim que entra na tela). */
+      const startTop = Math.min(fullTop + vh * 0.14, vh * 0.98);
+      item.p = easeInOut(clamp((startTop - top) / (startTop - fullTop), 0, 1));
+    }
+    item.el.style.setProperty("--p", item.p.toFixed(3));
   });
 }
-onScrollFrame(updateReveals);
+const requestReveals = onScrollFrame(updateReveals);
 
 /* 5) Botão "Aurora" (home) só aparece depois da primeira seção.
       Observamos o palco da foto: quando ele sai da tela por cima (descontando a altura do menu),
@@ -272,77 +261,170 @@ if (stage && "IntersectionObserver" in window) {
   ).observe(stage);
 }
 
-/* 6) Vitrine guiada pela rolagem.
-      A seção tem: uma zona de transição (degradê) e depois um bloco alto onde o ".showcase__pin"
-      fica grudado (sticky) no topo. Medimos QUANTO já rolamos dentro desse bloco (0 a 100%) e
-      convertemos em "posição": 0 = primeira peça no centro, 1 = segunda, 2 = terceira, e
-      valores no meio (0,5 = a meio caminho). Cada peça recebe sua distância até o centro
-      (--offset) e o CSS a move. Como a rolagem já é suave (seção 1), o movimento também é. */
-const showcase = document.querySelector(".showcase");
+/* 6) Loja (esboço): produtos, páginas e filtros.
+      - Os produtos vêm da lista PAGES abaixo (24 produtos de teste, 2 páginas de 12 = 4 fileiras
+        de 3). Quando houver loja de verdade, essa lista passa a vir de um servidor/arquivo.
+      - Cada cartão aparece conforme a rolagem (data-scrub, seção 4): é assim que "vão
+        aparecendo mais produtos" enquanto você desce.
+      - Trocar de página: a grade some rápido, os produtos novos entram no lugar, e a página
+        desliza de volta para o começo da seção (como se abrisse a página 2 do catálogo). */
+const shopGrid = document.querySelector("[data-grid]");
 
-if (showcase) {
-  const pin = showcase.querySelector(".showcase__pin");
-  const blend = showcase.querySelector(".showcase__blend");
-  const slides = [...showcase.querySelectorAll(".slide")];
-  const moreButton = showcase.querySelector(".carousel__more");
-  const total = slides.length;
+if (shopGrid) {
+  /* Só temos 3 fotos de teste: elas se repetem nos produtos */
+  const PHOTOS = [
+    { src: "imagens/vestido-esmeralda.jpg", w: 335, h: 597, pos: "50% 30%", alt: "Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule" },
+    { src: "imagens/vestido-mare.jpg", w: 417, h: 626, pos: "50% 35%", alt: "Mulher de cabelos longos em vestido de cetim azul-petróleo, de manga longa e saia ampla" },
+    { src: "imagens/vestido-jardim.jpg", w: 493, h: 740, pos: "50% 35%", alt: "Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos" },
+  ];
+  /* [nome, categoria, preço no Pix, preço antigo (ou null), nota, índice da foto]  (tudo fictício) */
+  const PAGES = [
+    [
+      ["Vestido Esmeralda", "Vestidos", 1990, 2490, 4.8, 0],
+      ["Vestido Maré", "Vestidos", 630, 790, 4.7, 1],
+      ["Vestido Jardim", "Vestidos", 368, 460, 4.6, 2],
+      ["Blusa Alba", "Blusas", 189.9, 269.9, 4.5, 1],
+      ["Saia Plissada Lua", "Saias", 259.9, null, 4.4, 2],
+      ["Conjunto Brisa", "Conjuntos", 429.9, 599.9, 4.7, 0],
+      ["Vestido Cais", "Vestidos", 519.9, 649.9, 4.6, 1],
+      ["Calça Alfaiataria Dia", "Calças", 349.9, null, 4.3, 2],
+      ["Camisa Seda Névoa", "Blusas", 399.9, 499.9, 4.8, 0],
+      ["Macacão Sereno", "Conjuntos", 459.9, 659.9, 4.5, 1],
+      ["Kimono Areia", "Blusas", 279.9, 349.9, 4.2, 2],
+      ["Vestido Alvorada", "Vestidos", 589.9, 839.9, 4.9, 0],
+    ],
+    [
+      ["Vestido Orquídea", "Vestidos", 479.9, 599.9, 4.6, 2],
+      ["Blusa Linho Cru", "Blusas", 169.9, null, 4.4, 0],
+      ["Saia Midi Sol", "Saias", 299.9, 399.9, 4.5, 1],
+      ["Conjunto Maresia", "Conjuntos", 519.9, 739.9, 4.7, 2],
+      ["Vestido Orvalho", "Vestidos", 559.9, null, 4.8, 1],
+      ["Calça Pantalona Eva", "Calças", 389.9, 479.9, 4.3, 0],
+      ["Camisa Algodão Cais", "Blusas", 219.9, 289.9, 4.5, 2],
+      ["Vestido Pétala", "Vestidos", 449.9, 639.9, 4.6, 0],
+      ["Saia Plissada Brisa", "Saias", 249.9, null, 4.2, 1],
+      ["Macacão Estrela", "Conjuntos", 489.9, 699.9, 4.7, 2],
+      ["Blusa Cetim Lua", "Blusas", 229.9, 329.9, 4.4, 1],
+      ["Vestido Horizonte", "Vestidos", 619.9, 879.9, 4.9, 0],
+    ],
+  ];
+  const total = PAGES.flat().length;
+  const money = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const HEART =
+    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.3 0 5.4 3.3 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"></path></svg>';
 
-  /* Suaviza a troca: em cada trecho de rolagem entre duas peças, só os primeiros e os últimos
-     8% ficam parados (um "respiro" mínimo para a peça assentar no centro); os 84% do meio
-     fazem a troca, com começo e fim suaves. Antes eram 20% de cada lado, e a vitrine parecia
-     "travada" em cada peça. */
-  const REST = 0.08;
-  function shape(t) {
-    const whole = Math.floor(t);
-    const fraction = t - whole;
-    return whole + easeInOut(clamp((fraction - REST) / (1 - 2 * REST), 0, 1));
+  /* Monta o HTML de um cartão (um <li>) a partir de uma linha da lista */
+  function makeCard([name, category, price, old, rating, photoIndex]) {
+    const photo = PHOTOS[photoIndex];
+    const off = old ? Math.round((1 - price / old) * 100) : 0;
+    const score = String(rating).replace(".", ",");
+    const card = document.createElement("li");
+    card.innerHTML = `
+      <article class="card" data-scrub data-rise="40">
+        <div class="card__media">
+          <a href="#" tabindex="-1" aria-hidden="true">
+            <img src="${photo.src}" width="${photo.w}" height="${photo.h}" loading="lazy"
+                 style="object-position: ${photo.pos}" alt="${photo.alt}">
+          </a>
+          <button class="card__fav" type="button" aria-pressed="false" aria-label="Favoritar ${name}">${HEART}</button>
+        </div>
+        <h3 class="card__name"><a href="#">${name}</a></h3>
+        <p class="card__category">${category}</p>
+        <p class="card__price">
+          <strong>${money(price)} no Pix</strong>
+          ${old ? `<s class="card__old">${money(old)}</s><span class="card__off">${off}% off</span>` : ""}
+        </p>
+        <p class="card__rating">
+          <span class="stars" style="--rate:${rating}" role="img" aria-label="Nota ${score} de 5">★★★★★</span>
+          <span class="card__score">${score}</span>
+        </p>
+      </article>`;
+    return card;
   }
 
-  /* Onde o bloco grudado começa e quanto ele dura (em px de rolagem, dentro da seção) */
-  const lead = () => blend.offsetHeight;
-  const length = () => showcase.offsetHeight - lead() - pin.offsetHeight;
+  let page = 0;
 
-  function update() {
-    if (length() <= 0) return;
-    const rect = showcase.getBoundingClientRect();
-    const t = clamp((-rect.top - lead()) / length(), 0, 1) * (total - 1);
-    const position = shape(t);
-
-    slides.forEach((slide, i) => {
-      const offset =
-        i - position; /* negativo = à esquerda, positivo = à direita */
-      const dist = Math.abs(offset);
-      /* Até 1 de distância: encolhe e apaga um pouco (a "espiadinha").
-         Além disso: some de vez, para não aparecer a 3ª peça já no começo. */
-      const scale = 1 - 0.16 * Math.min(dist, 1);
-      const alpha =
-        dist <= 1 ? 1 - 0.55 * dist : Math.max(0, 0.45 - 0.45 * (dist - 1));
-
-      slide.style.setProperty("--offset", offset.toFixed(4));
-      slide.style.setProperty("--scale", scale.toFixed(4));
-      slide.style.setProperty("--alpha", alpha.toFixed(4));
-      slide.style.zIndex = Math.round(
-        10 - dist * 3,
-      ); /* a mais perto do centro fica por cima */
-      slide.classList.toggle("is-active", dist < 0.5);
+  function render() {
+    shopGrid.replaceChildren(...PAGES[page].map(makeCard));
+    /* Escalona as colunas de cada fileira: a 2ª e a 3ª aparecem um instante depois da 1ª */
+    const columns = getComputedStyle(shopGrid).gridTemplateColumns.split(" ").length;
+    shopGrid.querySelectorAll(".card").forEach((card, i) => {
+      card.dataset.lag = String((i % columns) * 70);
+      registerScrub(card);
     });
-
-    /* Botão "Ver mais": aparece nos últimos 40% do caminho até a última peça */
-    const more = easeInOut(clamp((position - (total - 1.4)) / 0.4, 0, 1));
-    moreButton.style.setProperty("--more", more.toFixed(3));
-    moreButton.classList.toggle("is-on", more > 0.02);
+    requestReveals();
+    const count = document.querySelector("[data-shop-count]");
+    if (count) count.textContent = `Página ${page + 1} de ${PAGES.length} · ${total} produtos`;
   }
 
-  onScrollFrame(update);
-
-  /* Clicar numa peça do lado rola a página até o ponto em que ela fica no centro */
-  slides.forEach((slide, i) => {
-    slide.addEventListener("click", () => {
-      if (slide.classList.contains("is-active")) return;
-      const sectionTop = showcase.getBoundingClientRect().top + window.scrollY;
-      smoothScrollTo(sectionTop + lead() + (i / (total - 1)) * length());
-    });
+  /* Favoritar: alterna o coração (esboço: ainda não guarda em lugar nenhum) */
+  shopGrid.addEventListener("click", (event) => {
+    const fav = event.target.closest(".card__fav");
+    if (!fav) return;
+    fav.setAttribute("aria-pressed", String(fav.getAttribute("aria-pressed") !== "true"));
   });
+
+  /* Paginação */
+  const pager = document.querySelector("[data-pager]");
+  const prevButton = pager.querySelector("[data-prev]");
+  const nextButton = pager.querySelector("[data-next]");
+  const numberButtons = [...pager.querySelectorAll("[data-page]")];
+  numberButtons.forEach((button) =>
+    button.setAttribute("aria-label", `Página ${Number(button.dataset.page) + 1}`),
+  );
+
+  function updatePager() {
+    numberButtons.forEach((button) => {
+      if (Number(button.dataset.page) === page) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    });
+    prevButton.disabled = page === 0;
+    nextButton.disabled = page === PAGES.length - 1;
+  }
+
+  /* Posição (em px de rolagem) do começo da seção, descontando o espaço do menu fixo */
+  function shopTop() {
+    const start = document.getElementById("loja");
+    const margin = parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
+    return start.getBoundingClientRect().top + window.scrollY - margin;
+  }
+
+  function goToPage(next) {
+    if (next === page || next < 0 || next >= PAGES.length) return;
+    page = next;
+    updatePager();
+    shopGrid.classList.add("is-swapping"); /* a grade some rápido... */
+    smoothScrollTo(shopTop()); /* ...a página desliza de volta ao começo da seção... */
+    setTimeout(
+      () => {
+        render(); /* ...e os produtos da nova página entram no lugar */
+        shopGrid.classList.remove("is-swapping");
+      },
+      reducedMotion.matches ? 0 : 240,
+    );
+    /* Teclado/leitor de tela: leva o foco ao título da seção, para recomeçar dali */
+    const title = document.getElementById("loja-titulo");
+    title.setAttribute("tabindex", "-1");
+    title.focus({ preventScroll: true });
+  }
+
+  prevButton.addEventListener("click", () => goToPage(page - 1));
+  nextButton.addEventListener("click", () => goToPage(page + 1));
+  numberButtons.forEach((button) =>
+    button.addEventListener("click", () => goToPage(Number(button.dataset.page))),
+  );
+
+  /* Filtros: no desktop o conjunto fica aberto; no celular, fechado (acordeão "Filtros") */
+  const filters = document.querySelector(".filters");
+  const narrow = window.matchMedia("(max-width: 860px)");
+  const syncFilters = () => {
+    filters.open = !narrow.matches;
+  };
+  syncFilters();
+  narrow.addEventListener("change", syncFilters);
+
+  render();
+  updatePager();
 }
 
 /* 7) Mapa: só responde ao mouse/toque depois de um clique nele (senão o mapa "engole" a roda
