@@ -98,8 +98,9 @@
     </section>
 
     <!-- ============ SEGUNDA SEÇÃO: MAIS VENDIDOS (vitrine em carrossel) ============
-         data-appear = grupo de animação: quando ele entra na tela, o script liga a classe
-         "is-in" e todos os ".appear" de dentro aparecem em sequência (--i = ordem). -->
+         data-reveal="A B" = aparece conforme a ROLAGEM (não por tempo): o elemento começa
+         invisível em A e fica completo em B, onde 0 = a seção começa a entrar na tela e
+         1 = o bloco da vitrine já está grudado no topo. -->
     <section class="showcase" id="mais-vendidos" aria-labelledby="vitrine-titulo">
       <!-- Zona de transição: o degradê que liga o fim da primeira seção ao fundo desta -->
       <div class="showcase__blend" aria-hidden="true"></div>
@@ -109,22 +110,22 @@
            para decidir qual peça está no centro. -->
       <div class="showcase__pin">
 
-        <div class="showcase__head" data-appear>
+        <div class="showcase__head">
           <h2 class="showcase__title" id="vitrine-titulo">
-            <span class="appear" style="--i:0">Mais</span>
-            <span class="appear" style="--i:1">vendidos</span>
+            <span data-reveal="0.14 0.4">Mais</span>
+            <span data-reveal="0.24 0.5">vendidos</span>
           </h2>
-          <span class="showcase__rule" aria-hidden="true"></span>
-          <p class="showcase__lead appear" style="--i:2">As peças que mais voltam para casa com as nossas clientes.</p>
+          <span class="showcase__rule" aria-hidden="true" data-reveal="0.4 0.58"></span>
+          <p class="showcase__lead" data-reveal="0.48 0.68">As peças que mais voltam para casa com as nossas clientes.</p>
         </div>
 
         <!-- Vitrine. Sem JavaScript vira uma fileira que rola de lado. Com JavaScript, a rolagem
              da página move as peças: uma no centro, a anterior/próxima espiando pelos lados. -->
-        <div class="carousel" data-appear>
+        <div class="carousel">
           <ul class="carousel__track" aria-label="Mais vendidos">
 
             <li class="slide">
-              <article class="product appear" style="--i:0">
+              <article class="product" data-reveal="0.38 0.72">
                 <div class="product__media">
                   <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
                        style="object-position: 50% 30%"
@@ -137,7 +138,7 @@
             </li>
 
             <li class="slide">
-              <article class="product appear" style="--i:1">
+              <article class="product" data-reveal="0.52 0.86">
                 <div class="product__media">
                   <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
                        alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
@@ -149,7 +150,7 @@
             </li>
 
             <li class="slide">
-              <article class="product appear" style="--i:2">
+              <article class="product" data-reveal="0.6 0.95">
                 <div class="product__media">
                   <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
                        alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
@@ -163,6 +164,25 @@
           </ul>
         </div>
 
+      </div>
+    </section>
+
+    <!-- ============ TERCEIRA SEÇÃO: ONDE ESTAMOS (mapa) ============
+         data-scrub = aparece conforme este elemento sobe na tela (também guiado pela rolagem). -->
+    <section class="visit" id="visite" aria-labelledby="visita-titulo">
+      <h2 class="visit__title" id="visita-titulo" data-scrub>Venha nos visitar</h2>
+      <span class="visit__rule" aria-hidden="true" data-scrub data-rise="0"></span>
+
+      <!-- Mapa do Google (modo "embed", não precisa de chave). O endereço é fictício: para apontar
+           para um lugar real, troque o texto depois de "q=" na URL do iframe. -->
+      <div class="map" data-scrub data-rise="48">
+        <iframe class="map__frame"
+                title="Mapa do Google com a localização da loja Aurora"
+                src="https://maps.google.com/maps?q=Rua+das+Ac%C3%A1cias,+128,+Pinheiros,+S%C3%A3o+Paulo&amp;z=15&amp;output=embed"
+                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        <!-- O mapa só responde ao mouse depois de clicar nele (senão a roda do mouse daria zoom
+             no mapa em vez de rolar a página) -->
+        <p class="map__hint glass" aria-hidden="true">Clique no mapa para explorar</p>
       </div>
     </section>
 

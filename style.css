@@ -644,6 +644,7 @@ a {
      e nunca mais que 68% da largura (celular), para a vizinha espiar pelo lado. */
   --card-w: min(clamp(13.5rem, calc((100svh - 21rem) / 1.5), 25rem), 68vw);
   --steps: 2; /* trocas de peça = nº de peças - 1 */
+  --step: 400px; /* rolagem por troca de peça: ~4 giros da roda do mouse (1 giro ≈ 100px) */
   --blend: 55vh; /* altura da zona de transição (degradê) */
   --blend: 55svh;
   position: relative;
@@ -660,11 +661,11 @@ a {
 .showcase__blend {
   height: var(--blend);
 }
-/* Com JavaScript a seção fica ALTA: zona de transição + 1 tela + 80% de tela para cada troca
-   de peça. Esse "comprimento extra" é o quanto você precisa rolar para passar pela vitrine. */
+/* Com JavaScript a seção fica ALTA: zona de transição + 1 tela + 400px para cada troca
+   de peça (--step). Esse "comprimento extra" é o quanto você precisa rolar para passar pela vitrine. */
 .js .showcase {
-  height: calc(var(--blend) + 100vh + var(--steps) * 80vh);
-  height: calc(var(--blend) + 100svh + var(--steps) * 80svh);
+  height: calc(var(--blend) + 100vh + var(--steps) * var(--step));
+  height: calc(var(--blend) + 100svh + var(--steps) * var(--step));
 }
 /* Fim da primeira seção: a parte de baixo vira, aos poucos, a cor da borda da foto (a mesma
    cor em que começa a segunda seção). Fica POR CIMA de tudo (z-index 3), inclusive da sombra do
@@ -708,7 +709,9 @@ a {
   padding: 0 var(--space-3);
   text-align: center;
 }
-.showcase__title {
+/* Título e linha fininha: iguais nas seções 2 e 3 */
+.showcase__title,
+.visit__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
@@ -716,10 +719,11 @@ a {
   line-height: 1;
   letter-spacing: 0.02em;
 }
-.showcase__title .appear {
+.showcase__title span {
   display: inline-block;
 } /* transform só funciona em elementos que não são "inline" */
-.showcase__rule {
+.showcase__rule,
+.visit__rule {
   display: block;
   width: 4rem;
   height: 1px;
@@ -839,31 +843,92 @@ a {
   line-height: 1.1;
 }
 
-/* ---------- ANIMAÇÃO DE APARECIMENTO AO ROLAR ----------
-   O script liga "is-in" no grupo [data-appear] quando ele entra na tela.
-   Antes disso (e só com JavaScript ligado) os ".appear" ficam invisíveis. */
-.js [data-appear]:not(.is-in) .appear {
+/* ---------- APARECER CONFORME A ROLAGEM ----------
+   Nada de animação "por tempo" aqui: o script calcula, a cada rolagem, um número --p de 0 a 1
+   para cada elemento marcado com data-reveal (seção 2) ou data-scrub (seção 3).
+   0 = invisível, deslocado para baixo e desfocado; 1 = no lugar. O CSS só traduz esse
+   número em opacidade, posição e desfoque. Resultado: os itens surgem exatamente no
+   ritmo em que você rola (e voltam a sumir se você rolar de volta).
+   Só com JavaScript ligado (.js); sem ele, tudo fica visível. */
+.js [data-reveal],
+.js [data-scrub] {
+  --p: 0;
+  opacity: var(--p);
+  transform: translateY(calc((1 - var(--p)) * var(--rise, 32px)));
+  filter: blur(calc((1 - var(--p)) * 6px));
+}
+/* as peças da vitrine não desfocam (são grandes e o desfoque pesaria na rolagem) */
+.js .product[data-reveal] {
+  --rise: 56px;
+  filter: none;
+  transform: translateY(calc((1 - var(--p)) * var(--rise)))
+    scale(calc(0.97 + 0.03 * var(--p)));
+}
+/* a linha fininha é "desenhada" do centro para as pontas */
+.js .showcase__rule[data-reveal],
+.js .visit__rule[data-scrub] {
+  opacity: calc(var(--p) * 0.5);
+  transform: scaleX(var(--p));
+  filter: none;
+}
+
+/* ---------- TERCEIRA SEÇÃO: ONDE ESTAMOS ----------
+   Mesmo tom em que a segunda termina (--color-sand-deep): as duas seções se emendam sem corte. */
+.visit {
+  padding: 7rem var(--space-3);
+  background: var(--color-sand-deep);
+  color: var(--color-ink);
+  text-align: center;
+}
+.visit :focus-visible {
+  outline-color: var(--color-ink);
+}
+.visit__title {
+  margin: 0;
+}
+.visit__rule {
+  margin-bottom: var(--space-4);
+}
+/* O mapa: cantos arredondados e sombra suave, como as fotos da vitrine */
+.map {
+  position: relative;
+  width: min(72rem, 100%);
+  height: clamp(20rem, 55svh, 34rem);
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-sand); /* cor de espera enquanto o mapa carrega */
+  box-shadow: 0 26px 50px -24px rgba(var(--color-scrim), 0.5);
+}
+.map__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  /* Desligado até clicar: senão, ao passar o mouse sobre o mapa, a roda dava zoom nele
+     e a página parava de rolar (o mapa "engole" a roda). */
+  pointer-events: none;
+}
+.map.is-active .map__frame {
+  pointer-events: auto;
+}
+.map__hint {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-2);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.map.is-active .map__hint {
   opacity: 0;
-}
-.js [data-appear]:not(.is-in) .showcase__rule {
-  transform: scaleX(0);
-}
-[data-appear].is-in .appear {
-  animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards;
-}
-[data-appear].is-in .product.appear {
-  animation-name: card-in;
-  animation-duration: 1200ms;
-}
-[data-appear].is-in .showcase__rule {
-  animation: line-in 1200ms var(--ease-out) 350ms backwards;
-}
-/* Ordem: título → linha → frase; depois as peças uma a uma → controles */
-.showcase__head .appear {
-  --delay: calc(var(--i) * 150ms);
-}
-.carousel .appear {
-  --delay: calc(250ms + var(--i) * 180ms);
 }
 
 /* ---------- RODAPÉ (cortina) ----------
@@ -1186,29 +1251,6 @@ a {
     opacity: 1;
   }
 }
-@keyframes card-in {
-  /* peça da vitrine: sobe de mais longe, desfocada, e "assenta" */
-  from {
-    opacity: 0;
-    transform: translateY(56px) scale(0.97);
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
-  }
-}
-@keyframes line-in {
-  /* a linha fininha embaixo do título é "desenhada" do centro para as pontas */
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
 /* Ordem de entrada, de cima para baixo. Cada elemento tem seu atraso (--delay).
    Os de dentro de listas usam --i (0, 1, 2...) para calcular o atraso sozinhos. */
 .stage__photo {
