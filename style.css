@@ -374,6 +374,11 @@ a {
   ); /* svh = altura "pequena" do celular, não pula */
   position: relative;
   height: var(--stage-h);
+  /* Grade de 1 célula que ocupa o palco inteiro: a sombra e o texto fixo (ambos "sticky")
+     dividem a mesma célula, então têm exatamente o mesmo percurso de rolagem. */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   /* Preenche as laterais com as cores do fundo da foto (vinheta: escuro, claro, escuro) */
   background: linear-gradient(
     180deg,
@@ -439,12 +444,14 @@ a {
 .stage__overlay {
   position: sticky;
   top: 0;
+  grid-area: 1 / 1;
+  align-self: start;
   height: 100vh;
   height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end; /* texto na parte de baixo */
-  z-index: 2;
+  z-index: 4; /* acima do degradê de fim de seção (z-index 3) */
   pointer-events: none;
 }
 .stage__overlay > * {
@@ -455,23 +462,27 @@ a {
   pointer-events: auto;
 }
 
-/* Sombra suave embaixo: garante que o texto claro seja legível
-   em qualquer parte da foto que passe por trás. */
-.stage__overlay::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 60%;
+/* Sombra suave embaixo: garante que o texto claro seja legível em qualquer parte da foto.
+   É uma camada PRÓPRIA (z-index 2), separada do texto (z-index 4): assim o degradê de fim de
+   seção (.stage::after, z-index 3) fica POR CIMA da sombra (sem emenda escura) e POR BAIXO do
+   texto e do botão (a transição não os afeta). Também é "sticky" e não ocupa espaço
+   (margin-bottom negativo), então acompanha o texto exatamente. */
+.stage__scrim {
+  position: sticky;
+  top: 0;
+  grid-area: 1 / 1; /* mesma "célula" da grade que o texto (veja .stage): ficam um sobre o outro */
+  align-self: start;
+  height: 100vh;
+  height: 100svh;
+  z-index: 2;
   background: linear-gradient(
     to top,
-    rgba(var(--color-scrim), 0.6),
-    rgba(var(--color-scrim), 0)
+    rgba(var(--color-scrim), 0.6) 0,
+    rgba(var(--color-scrim), 0) 60%
   );
   pointer-events: none;
-  z-index: 0;
 }
+
 
 /* ---------- 6) TEXTOS ---------- */
 
@@ -668,9 +679,9 @@ a {
   height: calc(var(--blend) + 100svh + var(--steps) * var(--step));
 }
 /* Fim da primeira seção: a parte de baixo vira, aos poucos, a cor da borda da foto (a mesma
-   cor em que começa a segunda seção). Fica POR CIMA de tudo (z-index 3), inclusive da sombra do
-   texto fixo, que senão deixaria uma "emenda" escura. O texto some suavemente aqui, bem na hora
-   em que a seção termina. Sem pointer-events: o botão continua clicável por baixo. */
+   cor em que começa a segunda seção). Camadas (z-index): foto < título (1) < sombra (2) <
+   ESTE degradê (3) < texto e botão (4). Ou seja: ele cobre a foto e a sombra, mas o texto
+   "Feita para os seus dias..." e o botão "Ver promoções" passam por cima, intocados. */
 .stage::after {
   content: "";
   position: absolute;
@@ -873,35 +884,79 @@ a {
 }
 
 /* ---------- TERCEIRA SEÇÃO: ONDE ESTAMOS ----------
-   Mesmo tom em que a segunda termina (--color-sand-deep): as duas seções se emendam sem corte. */
+   Mesmo tom em que a segunda termina (--color-sand-deep): as duas seções se emendam sem corte.
+   Duas colunas: informações à esquerda, mapa à direita. */
 .visit {
   padding: 7rem var(--space-3);
   background: var(--color-sand-deep);
   color: var(--color-ink);
-  text-align: center;
 }
 .visit :focus-visible {
   outline-color: var(--color-ink);
 }
+.visit__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); /* ~42% informações, ~58% mapa */
+  gap: var(--space-4) clamp(2rem, 5vw, 5rem);
+  align-items: stretch; /* o mapa acompanha a altura da coluna de informações */
+  max-width: 78rem;
+  margin: 0 auto;
+}
 .visit__title {
-  margin: 0;
+  font-size: clamp(2.5rem, 4.6vw, 4rem); /* um pouco menor que os outros: cabe na coluna */
 }
 .visit__rule {
-  margin-bottom: var(--space-4);
+  margin-left: 0; /* alinhada à esquerda, junto com o texto */
+  margin-bottom: var(--space-3);
 }
+.visit__lead {
+  margin: 0 0 var(--space-4);
+  max-width: 26rem;
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+/* Lista de informações: rótulo pequeno em cima, valor embaixo, com uma linha fina entre os itens */
+.visit__list {
+  margin: 0;
+}
+.visit__item {
+  padding: var(--space-2) 0;
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.visit__item:last-child {
+  border-bottom: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.visit__item dt {
+  margin-bottom: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.visit__item dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.visit__item a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* O mapa: cantos arredondados e sombra suave, como as fotos da vitrine */
 .map {
   position: relative;
-  width: min(72rem, 100%);
-  height: clamp(20rem, 55svh, 34rem);
-  margin: 0 auto;
+  min-height: clamp(22rem, 60svh, 36rem);
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--color-sand); /* cor de espera enquanto o mapa carrega */
   box-shadow: 0 26px 50px -24px rgba(var(--color-scrim), 0.5);
 }
 .map__frame {
-  display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   border: 0;
@@ -929,6 +984,19 @@ a {
 }
 .map.is-active .map__hint {
   opacity: 0;
+}
+
+/* Telas estreitas: uma coluna só (informações em cima, mapa embaixo) */
+@media (max-width: 860px) {
+  .visit {
+    padding: 5rem var(--space-2);
+  }
+  .visit__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .map {
+    min-height: 20rem;
+  }
 }
 
 /* ---------- RODAPÉ (cortina) ----------

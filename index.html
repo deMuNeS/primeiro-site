@@ -81,6 +81,9 @@
         <p class="kicker noise reveal">Moda feminina atemporal</p>
       </div>
 
+      <!-- Sombra atrás do texto de baixo (camada própria, veja .stage__scrim no CSS) -->
+      <div class="stage__scrim" aria-hidden="true"></div>
+
       <div class="stage__overlay">
         <div class="stage__bottom">
           <p class="tagline noise reveal">Feita para os seus dias de calma</p>
@@ -170,19 +173,50 @@
     <!-- ============ TERCEIRA SEÇÃO: ONDE ESTAMOS (mapa) ============
          data-scrub = aparece conforme este elemento sobe na tela (também guiado pela rolagem). -->
     <section class="visit" id="visite" aria-labelledby="visita-titulo">
-      <h2 class="visit__title" id="visita-titulo" data-scrub>Venha nos visitar</h2>
-      <span class="visit__rule" aria-hidden="true" data-scrub data-rise="0"></span>
+      <div class="visit__inner">
 
-      <!-- Mapa do Google (modo "embed", não precisa de chave). O endereço é fictício: para apontar
-           para um lugar real, troque o texto depois de "q=" na URL do iframe. -->
-      <div class="map" data-scrub data-rise="48">
-        <iframe class="map__frame"
-                title="Mapa do Google com a localização da loja Aurora"
-                src="https://maps.google.com/maps?q=Rua+das+Ac%C3%A1cias,+128,+Pinheiros,+S%C3%A3o+Paulo&amp;z=15&amp;output=embed"
-                loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-        <!-- O mapa só responde ao mouse depois de clicar nele (senão a roda do mouse daria zoom
-             no mapa em vez de rolar a página) -->
-        <p class="map__hint glass" aria-hidden="true">Clique no mapa para explorar</p>
+        <!-- Coluna da esquerda: título (chamada para a ação) e informações (dados FICTÍCIOS) -->
+        <div class="visit__info">
+          <h2 class="visit__title" id="visita-titulo" data-scrub>Venha nos visitar</h2>
+          <span class="visit__rule" aria-hidden="true" data-scrub data-rise="0"></span>
+          <p class="visit__lead" data-scrub>Um espaço calmo, com provador amplo e café para a pausa. Passe por aqui e experimente as peças com tempo.</p>
+
+          <dl class="visit__list">
+            <div class="visit__item" data-scrub>
+              <dt>Endereço</dt>
+              <dd>Rua das Acácias, 128<br>Pinheiros, São Paulo/SP · CEP 05422-010</dd>
+            </div>
+            <div class="visit__item" data-scrub>
+              <dt>Horário</dt>
+              <dd>Segunda a sexta, 10h às 19h<br>Sábado, 10h às 17h · Domingo fechado</dd>
+            </div>
+            <div class="visit__item" data-scrub>
+              <dt>Como chegar</dt>
+              <dd>Estação Faria Lima (Linha 4-Amarela), a 6 minutos a pé</dd>
+            </div>
+            <div class="visit__item" data-scrub>
+              <dt>Estacionamento</dt>
+              <dd>Conveniado a 50 m da loja, com 2 horas grátis nas compras</dd>
+            </div>
+            <div class="visit__item" data-scrub>
+              <dt>Contato</dt>
+              <dd>(11) 4000-0000 · <a href="mailto:ola@aurora.example">ola@aurora.example</a></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Coluna da direita: mapa do Google (modo "embed", não precisa de chave). O endereço é
+             fictício: para apontar para um lugar real, troque o texto depois de "q=" na URL. -->
+        <div class="map" data-scrub data-rise="48">
+          <iframe class="map__frame"
+                  title="Mapa do Google com a localização da loja Aurora"
+                  src="https://maps.google.com/maps?q=Rua+das+Ac%C3%A1cias,+128,+Pinheiros,+S%C3%A3o+Paulo&amp;z=15&amp;output=embed"
+                  loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <!-- O mapa só responde ao mouse depois de clicar nele (senão a roda do mouse daria zoom
+               no mapa em vez de rolar a página) -->
+          <p class="map__hint glass" aria-hidden="true">Clique no mapa para explorar</p>
+        </div>
+
       </div>
     </section>
 
