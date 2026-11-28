@@ -101,6 +101,9 @@
          data-appear = grupo de animação: quando ele entra na tela, o script liga a classe
          "is-in" e todos os ".appear" de dentro aparecem em sequência (--i = ordem). -->
     <section class="showcase" id="mais-vendidos" aria-labelledby="vitrine-titulo">
+      <!-- Zona de transição: o degradê que liga o fim da primeira seção ao fundo desta -->
+      <div class="showcase__blend" aria-hidden="true"></div>
+
       <!-- A seção é MUITO mais alta que a tela. Dentro dela, o ".showcase__pin" fica grudado
            (sticky) no topo enquanto você rola; o script usa o quanto você já rolou dentro da seção
            para decidir qual peça está no centro. -->
@@ -126,11 +129,9 @@
                   <img src="imagens/vestido-esmeralda.jpg" width="335" height="597" loading="lazy"
                        style="object-position: 50% 30%"
                        alt="Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule">
-                  <span class="product__rank glass" aria-label="Mais vendido número 1">01</span>
                 </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Esmeralda</h3>
-                  <p class="product__price">R$ 2.490</p>
                 </div>
               </article>
             </li>
@@ -140,11 +141,9 @@
                 <div class="product__media">
                   <img src="imagens/vestido-mare.jpg" width="417" height="626" loading="lazy"
                        alt="Mulher de cabelos longos ondulados em vestido de cetim azul-petróleo, de manga longa e saia ampla">
-                  <span class="product__rank glass" aria-label="Mais vendido número 2">02</span>
                 </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Maré</h3>
-                  <p class="product__price">R$ 790</p>
                 </div>
               </article>
             </li>
@@ -154,22 +153,14 @@
                 <div class="product__media">
                   <img src="imagens/vestido-jardim.jpg" width="493" height="740" loading="lazy"
                        alt="Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos, de tênis branco">
-                  <span class="product__rank glass" aria-label="Mais vendido número 3">03</span>
                 </div>
                 <div class="product__row">
                   <h3 class="product__name">Vestido Jardim</h3>
-                  <p class="product__price">R$ 460</p>
                 </div>
               </article>
             </li>
 
           </ul>
-
-          <!-- Progresso: contador + barra fininha que enche conforme você rola (decorativo) -->
-          <div class="carousel__progress appear" style="--i:3" aria-hidden="true">
-            <p class="carousel__count"><span data-current>01</span> / 03</p>
-            <span class="carousel__bar"><i></i></span>
-          </div>
         </div>
 
       </div>

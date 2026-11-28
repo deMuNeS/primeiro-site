@@ -19,6 +19,8 @@
   --color-scrim:
     45, 33, 29; /* marrom bem escuro (R, G, B) para sombras suaves */
   --color-footer: #261b18; /* fundo do rodapé: o mesmo marrom, ainda mais escuro */
+  --color-sand: #e8d0bf; /* fundo da segunda seção: areia rosada, bem menos branco que o creme */
+  --color-sand-deep: #d9bba5; /* o mesmo tom, um pouco mais escuro no fim da seção */
   --color-cream-muted: rgba(
     251,
     246,
@@ -76,9 +78,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Clicar em "Aurora" (home) rola suave até o topo. Só para quem não pediu "menos movimento". */
+/* Rolagem suave nativa (cliques em âncoras): só para quem não pediu "menos movimento" e
+   enquanto o nosso motor de rolagem (script.js, seção 6) não estiver ligado. Quando ele está,
+   a classe "smooth-scroll" desliga esta regra, senão os dois brigariam pelo controle. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(.smooth-scroll) {
     scroll-behavior: smooth;
   }
 }
@@ -631,27 +635,54 @@ a {
 }
 
 /* ---------- SEGUNDA SEÇÃO: MAIS VENDIDOS ----------
-   Fundo: começa na cor da borda da foto (terracota) e clareia até o creme. Assim a foto
-   "escorre" para dentro da seção, sem corte seco. */
+   Fundo: um tom de areia quente (bem menos branco que o creme). O começo dele é um degradê
+   que parte da cor da borda da foto: junto com o degradê no fim da primeira seção (.stage::after),
+   as duas seções se fundem, sem linha de corte. */
 .showcase {
   /* Largura de cada peça: acompanha a ALTURA da tela, para título + vitrine caberem juntos
-     (24rem = espaço fixo do título, legenda e contador). Mínimo 13,5rem, máximo 25rem,
+     (21rem = espaço fixo do título e do nome). Mínimo 13,5rem, máximo 25rem,
      e nunca mais que 68% da largura (celular), para a vizinha espiar pelo lado. */
-  --card-w: min(clamp(13.5rem, calc((100svh - 24rem) / 1.5), 25rem), 68vw);
+  --card-w: min(clamp(13.5rem, calc((100svh - 21rem) / 1.5), 25rem), 68vw);
   --steps: 2; /* trocas de peça = nº de peças - 1 */
+  --blend: 55vh; /* altura da zona de transição (degradê) */
+  --blend: 55svh;
   position: relative;
+  margin-top: -1px; /* sobrepõe 1px na seção de cima: evita uma linha fina entre as duas em telas com zoom/escala */
   background: linear-gradient(
     180deg,
     var(--color-photo-edge) 0,
-    var(--color-cream) 16rem
+    var(--color-sand) var(--blend),
+    var(--color-sand-deep) 100%
   );
   color: var(--color-ink);
 }
-/* Com JavaScript a seção fica ALTA: 1 tela + 80% de tela para cada troca de peça.
-   Esse "comprimento extra" é o quanto você precisa rolar para passar pela vitrine. */
+/* Zona de transição: só ocupa espaço; o degradê é o fundo da seção, que aparece aqui */
+.showcase__blend {
+  height: var(--blend);
+}
+/* Com JavaScript a seção fica ALTA: zona de transição + 1 tela + 80% de tela para cada troca
+   de peça. Esse "comprimento extra" é o quanto você precisa rolar para passar pela vitrine. */
 .js .showcase {
-  height: calc(100vh + var(--steps) * 80vh);
-  height: calc(100svh + var(--steps) * 80svh);
+  height: calc(var(--blend) + 100vh + var(--steps) * 80vh);
+  height: calc(var(--blend) + 100svh + var(--steps) * 80svh);
+}
+/* Fim da primeira seção: a parte de baixo vira, aos poucos, a cor da borda da foto (a mesma
+   cor em que começa a segunda seção). Fica POR CIMA de tudo (z-index 3), inclusive da sombra do
+   texto fixo, que senão deixaria uma "emenda" escura. O texto some suavemente aqui, bem na hora
+   em que a seção termina. Sem pointer-events: o botão continua clicável por baixo. */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -2px 0; /* 2px a mais embaixo: tapa qualquer fio de arredondamento na emenda */
+  height: calc(45vh + 2px);
+  height: calc(45svh + 2px);
+  z-index: 3;
+  background: linear-gradient(
+    to bottom,
+    rgba(144, 94, 66, 0),
+    var(--color-photo-edge)
+  ); /* rgba(144,94,66) = a mesma cor da borda, transparente (evita o "cinza" do degradê) */
+  pointer-events: none;
 }
 .showcase :focus-visible {
   outline-color: var(--color-ink);
@@ -660,7 +691,7 @@ a {
 /* O "pin" grudado: tem a altura da tela e fica parado no topo enquanto a seção rola
    por trás (mesma técnica do texto da primeira seção: position sticky). */
 .showcase__pin {
-  padding: 9rem 0 4rem; /* sem JavaScript: seção comum */
+  padding: 4rem 0; /* sem JavaScript: seção comum */
 }
 .js .showcase__pin {
   position: sticky;
@@ -794,22 +825,10 @@ a {
     transform: scale(1.04);
   }
 }
-.product__rank {
-  position: absolute;
-  top: var(--space-2);
-  left: var(--space-2);
-  padding: 0.3rem 0.65rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
+/* Só o nome da peça, centralizado embaixo da foto */
 .product__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--space-2);
   padding-top: var(--space-2);
+  text-align: center;
 }
 .product__name {
   margin: 0;
@@ -818,45 +837,6 @@ a {
   /* acompanha a largura da peça: 28px na maior, 22px na menor */
   font-size: clamp(1.375rem, calc(var(--card-w) * 0.085), 1.75rem);
   line-height: 1.1;
-}
-.product__price {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-
-/* Progresso: "01 / 03" e uma linha fininha que vai enchendo conforme você rola */
-.carousel__progress {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-html:not(.js) .carousel__progress {
-  display: none;
-} /* sem script não há o que mostrar */
-.carousel__count {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  letter-spacing: 0.08em;
-  font-variant-numeric: tabular-nums; /* números do mesmo tamanho: o contador não "dança" */
-}
-.carousel__bar {
-  position: relative;
-  width: 7rem;
-  height: 1px;
-  background: rgba(var(--color-scrim), 0.2);
-}
-.carousel__bar i {
-  position: absolute;
-  inset: 0;
-  background: var(--color-ink);
-  transform-origin: left;
-  transform: scaleX(var(--progress, 0.33));
 }
 
 /* ---------- ANIMAÇÃO DE APARECIMENTO AO ROLAR ----------
@@ -1405,7 +1385,8 @@ html:not(.js) .carousel__progress {
      NÃO entram aqui: ficam travadas embaixo. */
   .footer-top,
   .footer-mark {
-    animation: footer-descend linear both;
+    /* ease-in-out: a descida começa devagar, acelera no meio e termina devagar */
+    animation: footer-descend ease-in-out both;
     animation-timeline: --footer-reveal;
     animation-range: entry 0% entry 100%;
   }
@@ -1485,9 +1466,6 @@ html:not(.js) .carousel__progress {
   .stage__title {
     top: 7.5rem;
   } /* desce o título para não ficar embaixo da segunda linha do menu */
-  .showcase__pin {
-    padding-top: 9rem;
-  }
   .js .showcase__pin {
     padding-top: 6.5rem; /* o menu tem 2 linhas */
   }
