@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240">
+  <!-- Noise: feTurbulence gera "ruído" aleatório; feColorMatrix transforma em pontinhos
+       semitransparentes cor de areia/terracota.
+       - As 3 primeiras linhas definem a COR dos pontos (R, G, B de 0 a 1).
+       - A 4ª linha controla a INTENSIDADE (opacidade): 1.2 é o "ganho" e -0.45 corta
+         os pontos mais fracos. Menos contraste = diminuir o ganho (1.2) ou aumentar o corte. -->
+  <filter id="n" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix values="0 0 0 0 0.82
+                           0 0 0 0 0.66
+                           0 0 0 0 0.58
+                           0 0 0 1.2 -0.45"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#n)"/>
+</svg>

@@ -17,6 +17,8 @@
   --color-photo-edge:  #905E42;  /* fundo da foto nas pontas (vinheta) */
   --color-photo-mid:   #C7957A;  /* fundo da foto no meio */
   --color-scrim:       45, 33, 29; /* marrom bem escuro (R, G, B) para sombras suaves */
+  --color-footer:      #261B18;  /* fundo do rodapé: o mesmo marrom, ainda mais escuro */
+  --color-cream-muted: rgba(251, 246, 241, 0.68);  /* links do rodapé (contraste ok no escuro) */
 
   /* Fontes */
   --font-display: "Cormorant", Georgia, serif;
@@ -53,8 +55,19 @@ body {
   font-size: 1rem;            /* 16px: tamanho base legível */
   line-height: 1.5;
   color: var(--color-cream);
-  background: var(--color-photo-mid);
+  background: var(--color-footer);   /* o que aparece se a página "puxar" além do fim */
   -webkit-font-smoothing: antialiased;
+}
+
+/* O conteúdo principal fica POR CIMA do rodapé (z-index maior) e deixa embaixo
+   um espaço (margin-bottom) do tamanho do rodapé. É esse espaço que permite
+   rolar até o fim e "levantar a cortina". A sombra dá profundidade. */
+main {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 100vh;
+  margin-bottom: 100svh;
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
 }
 
 a { color: inherit; text-decoration: none; }
@@ -106,9 +119,17 @@ a { color: inherit; text-decoration: none; }
   gap: var(--space-1);
 }
 
+/* @property registra uma variável com tipo (número). Só assim o navegador consegue
+   ANIMAR o valor dela. Usamos para o vidro ficar mais opaco sobre o rodapé escuro. */
+@property --glass-alpha {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.72;
+}
+
 /* Efeito vidro fosco: fundo claro translúcido + desfoque do que está atrás */
 .glass {
-  background: rgba(251, 246, 241, 0.62);
+  background: rgba(251, 246, 241, var(--glass-alpha));
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
   backdrop-filter: blur(14px) saturate(1.15);
   border: 1px solid rgba(255, 255, 255, 0.35);
@@ -138,7 +159,6 @@ a { color: inherit; text-decoration: none; }
 .search {
   display: flex;
   align-items: center;
-  gap: var(--space-1);
   width: 15vw;
   min-width: 9.5rem;
   max-width: 16rem;
@@ -147,7 +167,24 @@ a { color: inherit; text-decoration: none; }
 }
 .search:focus-within { background: rgba(251, 246, 241, 0.88); }
 
-.search__icon { flex-shrink: 0; overflow: visible; }
+/* A lupa começa com largura 0 (não existe na tela). Ao clicar no campo (ou se já
+   houver texto digitado), ela cresce até 16px e empurra o texto suavemente. */
+.search__icon {
+  flex-shrink: 0;
+  overflow: visible;
+  width: 0;
+  margin-right: 0;
+  opacity: 0;
+  transition: width 400ms var(--ease-out),
+              margin-right 400ms var(--ease-out),
+              opacity 300ms var(--ease-out);
+}
+.search:focus-within .search__icon,
+.search:has(.search__input:not(:placeholder-shown)) .search__icon {
+  width: 16px;
+  margin-right: var(--space-1);
+  opacity: 1;
+}
 .search__handle { stroke-dasharray: 1; stroke-dashoffset: 0; }
 
 .search__field {
@@ -208,8 +245,8 @@ a { color: inherit; text-decoration: none; }
   opacity: 1;
 }
 
-/* A lupa: ao focar, dá uma girada com "mola" e o cabinho é redesenhado */
-.search:focus-within .search__icon   { animation: lens-pop 650ms var(--ease-spring); }
+/* A lupa: ao aparecer, gira com "mola" e o cabinho é desenhado */
+.search:focus-within .search__icon   { animation: lens-pop 700ms var(--ease-spring); }
 .search:focus-within .search__handle { animation: draw 500ms var(--ease-out) 180ms backwards; }
 
 /* ---------- 5) PALCO E FOTO ----------
@@ -347,20 +384,20 @@ a { color: inherit; text-decoration: none; }
   color: var(--color-cream);
 }
 
-/* ---------- GRANULADO ----------
+/* ---------- NOISE ----------
    Truque: o texto fica transparente e o "fundo" (creme + imagem de ruído)
    é recortado no formato das letras (background-clip: text).
-   Depois movemos o ruído aos pulinhos (ver @keyframes grain), como grão de filme.
+   Depois movemos o ruído aos pulinhos (ver @keyframes noise), como grão de filme.
    O @supports garante que, num navegador sem esse recurso, o texto continua visível. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .grain {
-    background-image: url("imagens/grain.svg"), linear-gradient(var(--color-cream), var(--color-cream));
+  .noise {
+    background-image: url("imagens/noise.svg"), linear-gradient(var(--color-cream), var(--color-cream));
     background-size: 240px 240px, auto;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: grain 0.9s steps(1) infinite;
+    animation: noise 0.9s steps(1) infinite;
   }
 }
 
@@ -430,6 +467,195 @@ a { color: inherit; text-decoration: none; }
   .button:hover .button__arrow { transform: translateX(4px); }
 }
 
+/* ---------- RODAPÉ (cortina) ----------
+   Fixo na parte de baixo da tela, ATRÁS do <main> (z-index 0 contra 1).
+   Só fica visível quando o <main> sobe. */
+.site-footer {
+  position: fixed;
+  inset: auto 0 0 0;            /* colado embaixo, esquerda e direita */
+  height: 100vh;
+  height: 100svh;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--color-footer);
+  color: var(--color-cream);
+}
+
+/* Noise do rodapé: a mesma imagem do título, bem suave, "pulando" como grão de filme */
+.site-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("imagens/noise.svg");
+  background-size: 240px 240px;
+  opacity: 0.1;
+  pointer-events: none;
+  animation: noise 0.9s steps(1) infinite;
+}
+
+.site-footer__inner {
+  position: relative;           /* fica por cima do noise */
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 5rem var(--space-3) var(--space-3);   /* 5rem de cima: espaço do menu fixo */
+}
+
+/* --- Topo: inscrição + redes sociais --- */
+.footer-top {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas: "text social"
+                       "form form";
+  gap: var(--space-2) var(--space-3);
+  align-items: start;
+}
+.footer-top__text {
+  grid-area: text;
+  margin: 0;
+  max-width: 22rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.newsletter {
+  grid-area: form;
+  display: flex;
+  gap: var(--space-1);
+  max-width: 26rem;
+}
+.newsletter__input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 var(--space-2);
+  background: transparent;
+  border: 1px solid rgba(251, 246, 241, 0.55);
+  border-radius: var(--radius);
+  color: var(--color-cream);
+  font: inherit;
+  font-size: 1rem;              /* 16px: evita zoom automático no iPhone */
+}
+.newsletter__input::placeholder { color: rgba(251, 246, 241, 0.6); }
+.newsletter__input:focus { border-color: var(--color-cream); }
+
+/* Variação do botão: sólido (creme), para fundo escuro */
+.button--solid {
+  --wipe-fill: var(--color-photo-mid);   /* no hover, terracota claro entra por cima */
+  --wipe-text: var(--color-ink);
+  background: var(--color-cream);
+  border-color: var(--color-cream);
+  color: var(--color-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Redes sociais: círculos com contorno; no hover, o creme preenche (mesmo wipe dos botões) */
+.social {
+  grid-area: social;
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.social__link {
+  --wipe-fill: var(--color-cream);
+  --wipe-text: var(--color-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(251, 246, 241, 0.4);
+  border-radius: 50%;
+  color: var(--color-cream);
+  transition: color var(--dur-fast) var(--ease-out) 100ms;
+}
+
+/* --- Colunas gigantes (Loja / Suporte): ocupam toda a parte de baixo --- */
+.footer-columns {
+  margin-top: auto;             /* empurra tudo que vem depois para o fundo */
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4) var(--space-3);
+}
+.footer-col__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 9vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.footer-col__list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Links do rodapé: sublinhado que "desenha" da esquerda para a direita no hover */
+.footer-link {
+  position: relative;
+  display: inline-block;
+  padding: 6px 0;               /* alvo de clique maior que o texto */
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cream-muted);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+.footer-link::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-medium) var(--ease-out);
+}
+.footer-link:focus-visible { color: var(--color-cream); }
+.footer-link:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+@media (hover: hover) {
+  .footer-link:hover { color: var(--color-cream); }
+  .footer-link:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+
+/* --- Barra final: endereço, e-mail e copyright --- */
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid rgba(251, 246, 241, 0.14);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-cream-muted);
+}
+.footer-bottom p { margin: 0; }
+.footer-bottom address { font-style: normal; }
+.footer-bottom .footer-link { text-transform: none; letter-spacing: 0.04em; }
+
+/* Modo "rodapé comum": ligado pelo script.js quando o rodapé não cabe na tela
+   (janelas muito baixas). Sem cortina: ele fica no fim da página e rola normalmente. */
+.footer-static .site-footer { position: relative; height: auto; overflow: visible; }
+.footer-static main { margin-bottom: 0; }
+.footer-static .site-footer__inner { animation: none; transform: none; }
+
 /* ---------- 8) ANIMAÇÕES ----------
    @keyframes descreve o "de → para". A propriedade animation aplica.
    "backwards" = o estado inicial vale durante o atraso, e depois a animação
@@ -461,22 +687,22 @@ a { color: inherit; text-decoration: none; }
 .lead             { --delay: 2350ms; }
 .stage__bottom .button { --delay: 2550ms; }
 
-/* Textos com granulado: entrada + granulado rodando ao mesmo tempo
+/* Textos com noise: entrada + noise rodando ao mesmo tempo
    (vírgula = duas animações no mesmo elemento) */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .reveal.grain {
+  .reveal.noise {
     animation: rise var(--dur-slow) var(--ease-out) var(--delay, 0ms) backwards,
-               grain 0.9s steps(1) infinite;
+               noise 0.9s steps(1) infinite;
   }
-  .wordmark .letter.grain {
+  .wordmark .letter.noise {
     animation: letter-in 1200ms var(--ease-out) var(--delay) backwards,
-               grain 0.9s steps(1) infinite;
+               noise 0.9s steps(1) infinite;
   }
 }
 
-/* Granulado: o ruído "pula" de posição ~11 vezes por segundo.
+/* Noise: o ruído "pula" de posição ~11 vezes por segundo.
    steps(1) = sem transição suave entre os quadros. */
-@keyframes grain {
+@keyframes noise {
   0%   { background-position:    0px    0px, 0 0; }
   10%  { background-position:  -37px   22px, 0 0; }
   20%  { background-position:   61px  -45px, 0 0; }
@@ -496,13 +722,39 @@ a { color: inherit; text-decoration: none; }
   50%      { opacity: 0; }
 }
 @keyframes lens-pop {
-  0%   { transform: rotate(0)      scale(1); }
-  40%  { transform: rotate(-24deg) scale(1.22); }
+  0%   { transform: rotate(-60deg) scale(0.3); }
+  55%  { transform: rotate(10deg)  scale(1.25); }
   100% { transform: rotate(0)      scale(1); }
 }
 @keyframes draw {              /* o cabo da lupa é "desenhado" de novo */
   from { stroke-dashoffset: 1; }
   to   { stroke-dashoffset: 0; }
+}
+
+/* A CORTINA (duas animações ao mesmo tempo):
+   1) o <main> sobe com a rolagem normal da página;
+   2) o conteúdo do rodapé desce de leve ("-14%" → 0) enquanto é revelado.
+   O "relógio" é a rolagem. O rodapé só se mexe no último trecho (a partir de
+   1 - 0.6 = 40% da rolagem), quando a foto já acabou. */
+@keyframes footer-rise {
+  from { transform: translateY(-14%); }
+  to   { transform: translateY(0); }
+}
+@keyframes glass-denser {      /* o vidro do menu fica mais "leitoso" sobre o escuro */
+  from { --glass-alpha: 0.72; }
+  to   { --glass-alpha: 0.9; }
+}
+@supports (animation-timeline: scroll()) {
+  .site-footer__inner {
+    animation: footer-rise linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc((1 - var(--visible)) * 100%) 100%;
+  }
+  .topbar {
+    animation: glass-denser linear both;
+    animation-timeline: scroll(root);
+    animation-range: calc((1 - var(--visible)) * 100%) 100%;
+  }
 }
 
 /* Quem pede "menos movimento" no sistema operacional não vê animações */
@@ -530,7 +782,15 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 400px) {
   .topbar__link { font-size: 0.625rem; letter-spacing: 0.02em; padding: 0 6px; }
   .search { min-width: 5.5rem; }
-  .search__icon { display: none; }      /* sem a lupa sobra espaço para o texto */
+}
+
+/* Rodapé no celular: colunas uma sobre a outra */
+@media (max-width: 640px) {
+  .site-footer__inner { padding: 4.5rem var(--space-2) var(--space-2); gap: var(--space-3); }
+  .footer-columns { grid-template-columns: 1fr; gap: var(--space-3); }
+  .footer-col__title { font-size: clamp(2.5rem, 15vw, 5rem); }
+  .footer-col__list { margin-top: var(--space-1); }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
 }
 
 /* Celulares bem pequenos (iPhone SE antigo etc.) */
