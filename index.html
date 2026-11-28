@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz o site se ajustar à largura do celular. Sem isso, o mobile fica "zoom out". -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurora | Moda feminina atemporal</title>
+  <meta name="description" content="Aurora: moda feminina atemporal, em tecidos macios, pensada para o conforto sem abrir mão da elegância.">
+
+  <!-- Fontes do Google: Cormorant (títulos, serifada) e Montserrat (textos pequenos e menu) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Link para quem navega só com teclado pular direto ao conteúdo -->
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- ============ BARRA DO TOPO ============ -->
+  <header class="topbar">
+    <div class="topbar__group">
+      <!-- role="search" avisa leitores de tela que isto é uma busca -->
+      <form class="search" role="search" action="#" method="get">
+        <label class="visually-hidden" for="busca">Buscar produtos</label>
+        <svg class="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input class="search__input" id="busca" type="search" name="q" placeholder="Buscar" autocomplete="off">
+      </form>
+
+      <a class="topbar__link" href="#">Ver tudo</a>
+    </div>
+
+    <nav class="topbar__group" aria-label="Carrinho e conta">
+      <a class="topbar__link" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
+      <a class="topbar__link" href="#">Conta</a>
+    </nav>
+  </header>
+
+  <!-- ============ CONTEÚDO PRINCIPAL ============ -->
+  <main id="conteudo">
+    <section class="hero">
+
+      <!-- O nome da marca é o título principal da página (h1) -->
+      <h1 class="hero__wordmark">Aurora</h1>
+      <p class="hero__kicker">Moda feminina atemporal</p>
+
+      <!-- Espaço da foto. Quando você tiver a foto, troque esta div por:
+           <img class="hero__figure" src="imagens/modelo.png" alt="Descrição da foto"> -->
+      <div class="hero__figure" aria-hidden="true">
+        <span class="hero__figure-label">foto da modelo aqui</span>
+      </div>
+
+      <div class="hero__content">
+        <p class="hero__tagline">Feita para os seus dias de calma</p>
+        <p class="hero__text">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
+        <a class="button" href="#">Ver coleção</a>
+        <p class="hero__note">Frete grátis acima de R$ 299</p>
+      </div>
+
+    </section>
+  </main>
+
+</body>
+</html>

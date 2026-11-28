@@ -1,0 +1,254 @@
+/* =========================================================
+   AURORA | style.css
+   Organização: 1) tokens  2) base  3) topo  4) hero  5) botão
+   ========================================================= */
+
+/* ---------- 1) TOKENS (variáveis) ----------
+   Em vez de repetir cores e medidas pelo arquivo, guardamos
+   tudo aqui. Mudou a cor? Muda em UM lugar só. */
+:root {
+  /* Cores (nomes dizem o PAPEL da cor, não o valor) */
+  --color-bg:          #F2E6DE;  /* creme rosado, fundo geral */
+  --color-bg-sage:     #DDE2D3;  /* verde sálvia suave, fim do degradê */
+  --color-surface:     #FBF6F1;  /* branco quente: campo de busca */
+  --color-ink:         #3B2F2B;  /* marrom escuro: textos e botão */
+  --color-ink-muted:   #5C4B46;  /* texto secundário (contraste 4.5:1+) */
+  --color-blush:       #E9CDC3;  /* rosa pastel: topo da forma */
+  --color-blush-deep:  #D9B5A9;  /* rosa pastel mais escuro: base da forma */
+
+  /* Fontes */
+  --font-display: "Cormorant", Georgia, serif;
+  --font-body:    "Montserrat", system-ui, sans-serif;
+
+  /* Escala de espaçamento (múltiplos de 8px) */
+  --space-1: 0.5rem;   /*  8px */
+  --space-2: 1rem;     /* 16px */
+  --space-3: 1.5rem;   /* 24px */
+  --space-4: 2rem;     /* 32px */
+  --space-6: 3rem;     /* 48px */
+
+  --radius: 10px;
+}
+
+/* ---------- 2) BASE ---------- */
+
+/* border-box: width inclui padding e borda. Evita contas confusas. */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;            /* 16px: tamanho base legível */
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: linear-gradient(160deg, var(--color-bg) 0%, var(--color-blush) 55%, var(--color-bg-sage) 100%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Foco visível: quem navega com Tab precisa ver onde está */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+/* Esconde na tela, mas leitores de tela ainda leem */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-2);
+  top: -4rem;                 /* escondido acima da tela */
+  padding: var(--space-1) var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-radius: var(--radius);
+  z-index: 100;
+}
+.skip-link:focus { top: var(--space-1); }
+
+/* ---------- 3) BARRA DO TOPO ---------- */
+.topbar {
+  position: absolute;         /* flutua sobre o hero */
+  inset: 0 0 auto 0;          /* top/left/right = 0 */
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;  /* um grupo na esquerda, outro na direita */
+  align-items: center;
+  padding: var(--space-2);
+}
+
+.topbar__group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.topbar__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;           /* alvo de toque confortável */
+  padding: 0 var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.topbar__link:hover { text-decoration: underline; text-underline-offset: 6px; }
+
+/* Campo de busca: ~15% da largura da tela, com mínimo e máximo */
+.search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 15vw;
+  min-width: 9.5rem;
+  max-width: 16rem;
+  height: 44px;
+  padding: 0 var(--space-2);
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  color: var(--color-ink);
+}
+.search__icon { flex-shrink: 0; }
+.search__input {
+  width: 100%;
+  min-width: 0;               /* deixa o input encolher dentro do flex */
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: inherit;
+}
+.search__input::placeholder { color: var(--color-ink-muted); }
+.search__input:focus-visible { outline: none; }          /* o contorno vai para o campo todo: */
+.search:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+
+/* ---------- 4) HERO (primeira tela) ---------- */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;         /* dvh = altura real no celular (barra do navegador) */
+  overflow: hidden;           /* nada vaza para os lados */
+}
+
+/* O nome gigante da marca. 22vw = 22% da largura da tela. */
+.hero__wordmark {
+  margin: 0;
+  padding-top: 4.5rem;        /* espaço para a barra do topo */
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(4.5rem, 22vw, 20rem);
+  line-height: 0.85;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.hero__kicker {
+  margin: var(--space-2) var(--space-2) 0 0;
+  text-align: right;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--color-ink-muted);
+}
+
+/* Forma em arco, onde vai a foto da modelo. Fica colada no chão do hero. */
+.hero__figure {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);   /* centraliza horizontalmente */
+  width: min(44vw, 34rem);
+  height: 58%;
+  min-width: 17rem;
+  border-radius: 999px 999px 0 0; /* topo arredondado = arco */
+  background: linear-gradient(180deg, var(--color-blush) 0%, var(--color-blush-deep) 100%);
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-4);
+}
+.hero__figure-label {
+  font-size: 0.6875rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* Texto + botão, centralizados na parte de baixo, por cima do arco */
+.hero__content {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100% - 2rem, 34rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero__tagline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.hero__text {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+  max-width: 28rem;           /* linhas curtas leem melhor */
+}
+
+.hero__note {
+  margin: var(--space-2) 0 0;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+/* ---------- 5) BOTÃO ---------- */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-radius: var(--radius);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.button:hover { background: #54443F; }
+
+/* ---------- RESPONSIVO ----------
+   Mobile-first seria o ideal, mas aqui ajustamos o essencial no celular. */
+@media (max-width: 640px) {
+  .topbar { padding: var(--space-1); }
+  .topbar__group { gap: 0; }
+  .topbar__link { font-size: 0.6875rem; letter-spacing: 0.04em; padding: 0 6px; }
+  .search { min-width: 7.5rem; width: 34vw; padding: 0 var(--space-1); }
+  .search__input { font-size: 1rem; }   /* 16px evita o zoom automático do iPhone */
+  .hero__wordmark { padding-top: 5.5rem; }
+  .hero__figure { width: 80vw; height: 52%; }
+}
