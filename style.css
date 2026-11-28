@@ -230,12 +230,38 @@ a {
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
+  transform-origin: 0 50%; /* ao encolher no celular, a borda esquerda fica no lugar */
   transition:
     color var(--dur-fast) var(--ease-out) 100ms,
     background-color var(--dur-fast) var(--ease-out),
     opacity 500ms var(--ease-out),
-    transform 500ms var(--ease-out),
+    transform 800ms var(--ease-out),
     visibility 0s;
+}
+/* Na loja (segunda seção): o "Aurora" DESLIZA do centro até o lugar do "Ver tudo", que some.
+   O script liga "in-shop" no <body> e mede a distância (--dock-x e --dock-y, em px). No
+   celular ele também encolhe um pouco (--dock-scale) para caber ao lado dos outros botões. */
+.js body.in-shop .topbar__home {
+  transform: translate(var(--dock-x, 0px), var(--dock-y, 0px))
+    scale(var(--dock-scale, 1));
+}
+.topbar__link.topbar__link--shop {
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out),
+    opacity 500ms var(--ease-out) 200ms,
+    transform 500ms var(--ease-out) 200ms,
+    visibility 0s;
+}
+.js body.in-shop .topbar__link.topbar__link--shop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(-10px);
+  transition:
+    opacity 300ms var(--ease-out),
+    transform 300ms var(--ease-out),
+    visibility 0s 300ms;
 }
 /* Só aparece DEPOIS da primeira seção (o script liga "past-hero" no <body>).
    Escondido, ele fica invisível, sem clique e fora da ordem do Tab (visibility: hidden).
@@ -862,7 +888,44 @@ a {
   opacity: 0; /* some rápido ao trocar de página, e volta já com os produtos novos */
 }
 
-/* Cartão de produto: foto, coração, nome, categoria, preço e avaliação */
+/* Cartão de produto: foto, coração, nome, categoria, preço e avaliação.
+   O cartão tem um "respiro" (padding) com margem negativa do mesmo tamanho: por fora, as fotos
+   continuam alinhadas à grade; por dentro, sobra espaço para o destaque do hover (um painel
+   claro atrás do bloco inteiro). */
+.card {
+  position: relative;
+  padding: 0.625rem;
+  margin: -0.625rem;
+  border-radius: calc(var(--radius) + 6px);
+  background: rgba(251, 246, 241, 0);
+  box-shadow:
+    0 24px 48px -28px rgba(var(--color-scrim), 0),
+    inset 0 0 0 1px rgba(255, 255, 255, 0);
+  transition:
+    transform 450ms var(--ease-out),
+    background-color 450ms var(--ease-out),
+    box-shadow 450ms var(--ease-out);
+}
+/* Hover (mouse) ou foco por teclado: o bloco inteiro cresce um pouco, passa por cima dos
+   vizinhos (z-index) e ganha o painel de destaque com sombra */
+.card:has(:focus-visible) {
+  z-index: 2;
+  transform: scale(1.04);
+  background: rgba(251, 246, 241, 0.72);
+  box-shadow:
+    0 24px 48px -28px rgba(var(--color-scrim), 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+@media (hover: hover) {
+  .card:hover {
+    z-index: 2;
+    transform: scale(1.04);
+    background: rgba(251, 246, 241, 0.72);
+    box-shadow:
+      0 24px 48px -28px rgba(var(--color-scrim), 0.5),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  }
+}
 .card__media {
   position: relative;
   aspect-ratio: 4 / 5;
@@ -875,12 +938,6 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 900ms var(--ease-out);
-}
-@media (hover: hover) {
-  .card:hover .card__media img {
-    transform: scale(1.04);
-  }
 }
 /* Botão de favoritar: círculo creme no canto da foto */
 .card__fav {
@@ -1028,10 +1085,7 @@ html:not(.js) .pager {
   transform: translateY(calc((1 - var(--p)) * var(--rise, 32px)));
   filter: blur(calc((1 - var(--p)) * 6px));
 }
-/* os cartões não desfocam (são muitos e grandes: o desfoque pesaria na rolagem) */
-.js .card[data-scrub] {
-  filter: none;
-}
+
 /* a linha fininha é "desenhada" do centro para as pontas */
 .js .visit__rule[data-scrub] {
   opacity: calc(var(--p) * 0.5);
@@ -1131,6 +1185,7 @@ html:not(.js) .pager {
   position: relative;
   min-height: clamp(22rem, 60svh, 36rem);
   overflow: hidden;
+  border: 2px solid var(--color-ink); /* a borda do widget (o mapa fica dentro dela) */
   border-radius: var(--radius);
   background: var(--color-sand); /* cor de espera enquanto o mapa carrega */
   box-shadow: 0 26px 50px -24px rgba(var(--color-scrim), 0.5);
@@ -1790,6 +1845,9 @@ html:not(.js) .pager {
       "home home"
       "left right";
     row-gap: 4px;
+  }
+  .topbar {
+    --dock-scale: 0.72; /* o "Aurora" encolhe ao ir para o lugar do "Ver tudo" */
   }
   .topbar__home {
     grid-area: home;

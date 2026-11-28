@@ -261,11 +261,45 @@ if (stage && "IntersectionObserver" in window) {
   ).observe(stage);
 }
 
+/* 5b) Menu na loja (segunda seção): o "Aurora" sai do centro e ocupa o lugar do "Ver tudo".
+       - "in-shop" (no <body>) liga enquanto o conteúdo da loja está sob o menu: do começo dos
+         produtos até o fim da seção. Fora dela (primeira e terceira seções) tudo volta ao normal.
+       - O CSS faz o deslizamento com transform: translate(--dock-x, --dock-y). Aqui medimos
+         essas distâncias. Usamos offsetLeft/offsetTop (posição de LAYOUT, que ignora transforms),
+         senão a medida mudaria enquanto o botão se mexe. */
+const topbar = document.querySelector(".topbar");
+const homeButton = document.querySelector(".topbar__home");
+const shopLink = document.querySelector(".topbar__link--shop");
+const shopSection = document.querySelector(".shop");
+const shopStart = document.getElementById("loja");
+
+function measureDock() {
+  if (!topbar || !homeButton || !shopLink) return;
+  const dx = shopLink.offsetLeft - homeButton.offsetLeft;
+  const dy =
+    shopLink.offsetTop + shopLink.offsetHeight / 2 -
+    (homeButton.offsetTop + homeButton.offsetHeight / 2);
+  topbar.style.setProperty("--dock-x", `${dx}px`);
+  topbar.style.setProperty("--dock-y", `${dy}px`);
+}
+measureDock();
+window.addEventListener("resize", measureDock);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDock);
+
+function updateHeaderMode() {
+  if (!shopSection || !shopStart) return;
+  const line = 100; /* altura (px) em que o menu "termina" */
+  const inShop =
+    shopStart.getBoundingClientRect().top <= line &&
+    shopSection.getBoundingClientRect().bottom > line;
+  document.body.classList.toggle("in-shop", inShop);
+}
+onScrollFrame(updateHeaderMode);
+
 /* 6) Loja (esboço): produtos, páginas e filtros.
       - Os produtos vêm da lista PAGES abaixo (24 produtos de teste, 2 páginas de 12 = 4 fileiras
         de 3). Quando houver loja de verdade, essa lista passa a vir de um servidor/arquivo.
-      - Cada cartão aparece conforme a rolagem (data-scrub, seção 4): é assim que "vão
-        aparecendo mais produtos" enquanto você desce.
+      - Os cartões não têm animação de entrada: já estão na página (o hover dá o destaque).
       - Trocar de página: a grade some rápido, os produtos novos entram no lugar, e a página
         desliza de volta para o começo da seção (como se abrisse a página 2 do catálogo). */
 const shopGrid = document.querySelector("[data-grid]");
@@ -320,7 +354,7 @@ if (shopGrid) {
     const score = String(rating).replace(".", ",");
     const card = document.createElement("li");
     card.innerHTML = `
-      <article class="card" data-scrub data-rise="40">
+      <article class="card">
         <div class="card__media">
           <a href="#" tabindex="-1" aria-hidden="true">
             <img src="${photo.src}" width="${photo.w}" height="${photo.h}" loading="lazy"
@@ -346,13 +380,6 @@ if (shopGrid) {
 
   function render() {
     shopGrid.replaceChildren(...PAGES[page].map(makeCard));
-    /* Escalona as colunas de cada fileira: a 2ª e a 3ª aparecem um instante depois da 1ª */
-    const columns = getComputedStyle(shopGrid).gridTemplateColumns.split(" ").length;
-    shopGrid.querySelectorAll(".card").forEach((card, i) => {
-      card.dataset.lag = String((i % columns) * 70);
-      registerScrub(card);
-    });
-    requestReveals();
     const count = document.querySelector("[data-shop-count]");
     if (count) count.textContent = `Página ${page + 1} de ${PAGES.length} · ${total} produtos`;
   }
