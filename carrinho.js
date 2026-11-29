@@ -6,6 +6,8 @@
    2) a JANELA LATERAL do carrinho (criada aqui mesmo, então o HTML não se repete nas páginas)
    3) o botão do menu, que mostra quantos itens há e abre a janela
    4) o POP-UP "adicionado ao carrinho": aparece por alguns segundos quando uma peça entra
+   5) a porta de entrada do CHECKOUT ("Prosseguir com a compra" leva ao checkout.html) e a
+      pequena API que o checkout.js usa: Cart.items(), Cart.totals(), Cart.clear(), Cart.onChange()
    Quem quiser colocar algo no carrinho chama  Cart.add("vestido-mare", "M")  ou usa um botão
    com  data-add-to-cart="vestido-mare"  (o cartão da loja faz isso).
    Carregue DEPOIS do produtos.js e do script.js.
@@ -29,6 +31,7 @@ const Cart = (function () {
   let justAdded = ""; /* linha recém-adicionada: ganha um destaque rápido */
   let flagMissing = false; /* depois de "Prosseguir" sem tamanho: marca as linhas que faltam */
   let focusAfter = ""; /* onde devolver o foco do teclado depois de redesenhar a janela */
+  const listeners = []; /* funções avisadas a cada mudança (Cart.onChange) */
 
   const lineKey = (id, size) => `${id}|${size || ""}`;
   const keyOf = (item) => lineKey(item.id, item.size);
@@ -183,7 +186,6 @@ const Cart = (function () {
         <div data-cart-summary></div>
         <p class="cart__error" role="alert" data-cart-error hidden></p>
         <button class="buy wipe" type="button" data-cart-checkout>Prosseguir com a compra</button>
-        <p class="cart__note" role="status" data-cart-note></p>
         <button class="cart__continue" type="button" data-cart-close>Continuar comprando</button>
       </footer>
     </div>`;
@@ -325,10 +327,10 @@ const Cart = (function () {
     }
 
     $("[data-cart-checkout]").hidden = empty;
-    $("[data-cart-note]").textContent = "";
     justAdded = "";
 
     if (drawer.open && wanted) restoreFocus(wanted);
+    listeners.forEach((listener) => listener()); /* avisa quem está de olho (a página de checkout) */
   }
 
   function restoreFocus(id) {
@@ -369,7 +371,7 @@ const Cart = (function () {
     setTimeout(finish, 450); /* garantia, se o navegador não avisar o fim da animação */
   }
 
-  /* "Prosseguir com a compra": exige tamanho em todas as peças */
+  /* "Prosseguir com a compra": exige tamanho em todas as peças e leva ao checkout.html */
   function checkout() {
     if (items.some((item) => !item.size)) {
       flagMissing = true;
@@ -381,9 +383,9 @@ const Cart = (function () {
       }
       return;
     }
-    /* esboço: a etapa de pagamento ainda não existe */
-    $("[data-cart-note]").textContent =
-      "Esboço: a etapa de pagamento ainda não existe. Seu carrinho fica salvo neste navegador.";
+    /* Tudo certo: vai para o checkout (se já estamos nele, só fecha a janela) */
+    if (document.querySelector("[data-checkout-page]")) closeDrawer();
+    else location.href = "checkout.html";
   }
 
   /* Cliques dentro da janela (um ouvinte só, que descobre o que foi clicado) */
@@ -520,5 +522,18 @@ const Cart = (function () {
   load();
   render();
 
-  return { add, open: openDrawer, close: closeDrawer };
+  /* O que as outras páginas podem usar */
+  return {
+    add,
+    open: openDrawer,
+    close: closeDrawer,
+    items: () => items.map((item) => ({ ...item })) /* cópia: quem usa não mexe na lista */,
+    totals,
+    clear() {
+      items = [];
+      flagMissing = false;
+      changed();
+    },
+    onChange: (listener) => listeners.push(listener),
+  };
 })();

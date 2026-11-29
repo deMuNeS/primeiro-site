@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Finalizar compra | Aurora</title>
+  <meta name="description" content="Finalize a sua compra na Aurora.">
+  <meta name="robots" content="noindex">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Página de checkout (finalizar a compra). A classe "past-shop" deixa o menu como na terceira seção da página inicial: "Ver tudo" à esquerda e "Aurora" no centro. -->
+<body id="topo" class="past-shop">
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- ============ BARRA DO TOPO (igual à da página inicial; os links apontam para ela) ============ -->
+  <header class="topbar">
+    <div class="topbar__group">
+
+      <!-- Sem JavaScript esta busca já funciona: o formulário abre index.html?busca=... -->
+      <form class="search glass reveal" style="--i:0" role="search" action="index.html" method="get">
+        <label class="visually-hidden" for="busca">Buscar produtos</label>
+
+        <svg class="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path class="search__handle" pathLength="1" d="m20 20-3.5-3.5"></path>
+        </svg>
+
+        <div class="search__field">
+          <input class="search__input" id="busca" type="search" name="busca" placeholder=" " autocomplete="off">
+          <span class="search__label" aria-hidden="true">Buscar</span>
+          <span class="search__caret" aria-hidden="true"></span>
+        </div>
+      </form>
+
+      <a class="topbar__link topbar__link--shop glass wipe reveal" style="--i:1" href="index.html#loja">Ver tudo</a>
+    </div>
+
+    <a class="topbar__home glass wipe reveal" style="--i:1" href="index.html" aria-label="Aurora, voltar à página inicial">Aurora</a>
+
+    <nav class="topbar__group" aria-label="Carrinho">
+      <button class="topbar__link topbar__cart glass wipe reveal" style="--i:2" type="button" aria-haspopup="dialog" aria-label="Abrir carrinho, 0 itens" data-cart-open>
+        <svg class="cart__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 8h13l1 12.5h-15z"></path>
+          <path d="M9 8V7a3 3 0 0 1 6 0v1"></path>
+        </svg>
+        <span class="cart__badge" data-cart-badge aria-hidden="true" hidden>0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ============ CONTEÚDO PRINCIPAL: FINALIZAR COMPRA ============
+       Esquerda: três passos (contato, entrega, pagamento). Direita: resumo do pedido, que acompanha
+       o carrinho (mexeu no carrinho, o resumo muda na hora). O checkout.js faz as máscaras, as
+       validações, as contas e a tela de "pedido confirmado". É uma DEMONSTRAÇÃO: nada é cobrado,
+       enviado nem guardado (só o resumo do pedido, sem dados pessoais, fica na aba até fechá-la). -->
+  <main id="conteudo" class="pdp checkout" data-checkout-page>
+    <div class="pdp__inner">
+
+      <noscript><p class="pdp__missing">Ative o JavaScript para finalizar a compra.</p></noscript>
+
+      <header class="checkout__head" data-head>
+        <h1 class="checkout__title">Finalizar compra</h1>
+        <p class="checkout__demo">Ambiente de demonstração: nenhum pagamento é processado e os dados digitados não são enviados nem guardados.</p>
+      </header>
+
+      <!-- Carrinho sem nada -->
+      <div class="pdp__missing" data-empty hidden>
+        <h2 class="pdp__missing-title">Seu carrinho está vazio</h2>
+        <p>Escolha algumas peças na loja para finalizar a compra.</p>
+        <a class="buy wipe" href="index.html#loja">Ver a loja</a>
+      </div>
+
+      <div class="checkout__layout" data-checkout hidden>
+
+        <!-- ---------- Formulário ---------- -->
+        <form class="checkout__form" data-form novalidate>
+
+          <!-- 1) Contato -->
+          <section class="step" aria-labelledby="passo-contato">
+            <h2 class="step__title" id="passo-contato"><span class="step__num" aria-hidden="true">1</span>Contato</h2>
+            <div class="fields">
+              <div class="field">
+                <label class="field__label" for="c-email">E-mail</label>
+                <input class="field__input" id="c-email" name="email" type="email" inputmode="email" autocomplete="email" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-nome">Nome completo</label>
+                <input class="field__input" id="c-nome" name="nome" type="text" autocomplete="name" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--3">
+                <label class="field__label" for="c-cpf">CPF</label>
+                <input class="field__input" id="c-cpf" name="cpf" type="text" inputmode="numeric" autocomplete="off" placeholder="000.000.000-00" maxlength="14" required data-validate data-mask="cpf">
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--3">
+                <label class="field__label" for="c-tel">Telefone</label>
+                <input class="field__input" id="c-tel" name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" maxlength="15" required data-validate data-mask="tel">
+                <p class="field__error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2) Entrega -->
+          <section class="step" aria-labelledby="passo-entrega">
+            <h2 class="step__title" id="passo-entrega"><span class="step__num" aria-hidden="true">2</span>Entrega</h2>
+
+            <fieldset class="choices" data-choices="entrega">
+              <legend class="visually-hidden">Forma de entrega</legend>
+              <label class="choice">
+                <input type="radio" name="entrega" value="padrao" checked>
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Entrega padrão</strong><small>3 a 6 dias úteis</small></span>
+                <span class="choice__price" data-delivery-price="padrao"></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="entrega" value="expressa">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Entrega expressa</strong><small>1 a 2 dias úteis</small></span>
+                <span class="choice__price" data-delivery-price="expressa"></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="entrega" value="retirada">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Retirar na loja</strong><small>Rua das Acácias, 128 · Pinheiros · pronto em 2 dias úteis</small></span>
+                <span class="choice__price" data-delivery-price="retirada"></span>
+              </label>
+            </fieldset>
+
+            <!-- Endereço: some quando a pessoa vai retirar na loja -->
+            <div class="fields fields--spaced" data-address>
+              <div class="field field--2">
+                <label class="field__label" for="c-cep">CEP</label>
+                <input class="field__input" id="c-cep" name="cep" type="text" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required data-validate data-mask="cep">
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--4">
+                <label class="field__label" for="c-rua">Rua</label>
+                <input class="field__input" id="c-rua" name="rua" type="text" autocomplete="address-line1" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--2">
+                <label class="field__label" for="c-numero">Número</label>
+                <input class="field__input" id="c-numero" name="numero" type="text" autocomplete="off" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--4">
+                <label class="field__label" for="c-comp">Complemento <span class="field__opt">(opcional)</span></label>
+                <input class="field__input" id="c-comp" name="complemento" type="text" autocomplete="address-line2">
+              </div>
+              <div class="field field--3">
+                <label class="field__label" for="c-bairro">Bairro</label>
+                <input class="field__input" id="c-bairro" name="bairro" type="text" autocomplete="address-level3" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--2">
+                <label class="field__label" for="c-cidade">Cidade</label>
+                <input class="field__input" id="c-cidade" name="cidade" type="text" autocomplete="address-level2" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--1">
+                <label class="field__label" for="c-uf">UF</label>
+                <select class="field__input" id="c-uf" name="uf" autocomplete="address-level1" required data-validate>
+                  <option value="">--</option>
+                <option value="AC">AC</option>
+                <option value="AL">AL</option>
+                <option value="AP">AP</option>
+                <option value="AM">AM</option>
+                <option value="BA">BA</option>
+                <option value="CE">CE</option>
+                <option value="DF">DF</option>
+                <option value="ES">ES</option>
+                <option value="GO">GO</option>
+                <option value="MA">MA</option>
+                <option value="MT">MT</option>
+                <option value="MS">MS</option>
+                <option value="MG">MG</option>
+                <option value="PA">PA</option>
+                <option value="PB">PB</option>
+                <option value="PR">PR</option>
+                <option value="PE">PE</option>
+                <option value="PI">PI</option>
+                <option value="RJ">RJ</option>
+                <option value="RN">RN</option>
+                <option value="RS">RS</option>
+                <option value="RO">RO</option>
+                <option value="RR">RR</option>
+                <option value="SC">SC</option>
+                <option value="SP">SP</option>
+                <option value="SE">SE</option>
+                <option value="TO">TO</option>
+                </select>
+                <p class="field__error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3) Pagamento -->
+          <section class="step" aria-labelledby="passo-pagamento">
+            <h2 class="step__title" id="passo-pagamento"><span class="step__num" aria-hidden="true">3</span>Pagamento</h2>
+
+            <fieldset class="choices" data-choices="pagamento">
+              <legend class="visually-hidden">Forma de pagamento</legend>
+              <label class="choice">
+                <input type="radio" name="pagamento" value="pix" checked>
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Pix</strong><small>Aprovação na hora · vale o preço no Pix</small></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="pagamento" value="cartao">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Cartão de crédito</strong><small>Em até 6x sem juros</small></span>
+              </label>
+              <label class="choice">
+                <input type="radio" name="pagamento" value="boleto">
+                <span class="choice__dot" aria-hidden="true"></span>
+                <span class="choice__body"><strong>Boleto bancário</strong><small>Vence em 3 dias · aprovação em até 2 dias úteis</small></span>
+              </label>
+            </fieldset>
+
+            <!-- Dados do cartão: só aparecem se o cartão estiver escolhido. NUNCA são enviados nem guardados. -->
+            <div class="fields fields--spaced" data-card hidden>
+              <div class="field">
+                <label class="field__label" for="c-cartao">Número do cartão</label>
+                <input class="field__input" id="c-cartao" name="cartao" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" maxlength="23" required data-validate data-mask="cartao">
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-cartao-nome">Nome impresso no cartão</label>
+                <input class="field__input" id="c-cartao-nome" name="cartao-nome" type="text" autocomplete="cc-name" required data-validate>
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--3">
+                <label class="field__label" for="c-validade">Validade</label>
+                <input class="field__input" id="c-validade" name="validade" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5" required data-validate data-mask="validade">
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field field--3">
+                <label class="field__label" for="c-cvv">Código (CVV)</label>
+                <input class="field__input" id="c-cvv" name="cvv" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="000" maxlength="4" required data-validate data-mask="cvv">
+                <p class="field__error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-parcelas">Parcelas</label>
+                <select class="field__input" id="c-parcelas" name="parcelas" data-installments></select>
+              </div>
+            </div>
+
+            <p class="pay-note" data-pay-note></p>
+          </section>
+
+          <div class="checkout__submit">
+            <p class="field__error" role="alert" data-form-error hidden></p>
+            <button class="buy wipe" type="submit" data-submit>Finalizar pedido</button>
+          </div>
+        </form>
+
+        <!-- ---------- Resumo do pedido ---------- -->
+        <aside class="summary" aria-label="Resumo do pedido">
+          <details class="summary__box" open data-summary-box>
+            <summary class="summary__head">
+              <span>Resumo do pedido</span>
+              <span class="summary__mini" data-summary-mini></span>
+            </summary>
+
+            <ul class="summary__items" data-summary-items></ul>
+
+            <form class="coupon" data-coupon-form novalidate>
+              <label class="visually-hidden" for="c-cupom">Cupom de desconto</label>
+              <input class="field__input" id="c-cupom" type="text" placeholder="Cupom de desconto" autocomplete="off" autocapitalize="characters">
+              <button class="ship__button" type="submit" data-coupon-button>Aplicar</button>
+            </form>
+            <p class="coupon__msg" role="status" data-coupon-msg></p>
+
+            <div data-summary-sum></div>
+            <p class="summary__note" data-summary-note></p>
+            <button class="info__link info__link--button" type="button" data-open-cart>Editar o carrinho</button>
+          </details>
+        </aside>
+      </div>
+
+      <!-- ---------- Pedido confirmado (preenchido pelo checkout.js) ---------- -->
+      <section class="confirm" data-confirm aria-labelledby="confirmacao-titulo" hidden>
+        <p class="confirm__kicker">Pedido <span data-order-number></span></p>
+        <h2 class="confirm__title" id="confirmacao-titulo" tabindex="-1">Pedido confirmado</h2>
+        <p class="confirm__lead" data-confirm-lead></p>
+
+        <div class="confirm__pay" data-confirm-pay></div>
+
+        <div class="confirm__grid">
+          <div>
+            <h3 class="confirm__label">Entrega</h3>
+            <p class="confirm__text" data-confirm-delivery></p>
+          </div>
+          <div>
+            <h3 class="confirm__label">Itens</h3>
+            <ul class="summary__items" data-confirm-items></ul>
+            <div data-confirm-sum></div>
+          </div>
+        </div>
+
+        <a class="buy wipe confirm__back" href="index.html#loja">Continuar comprando</a>
+        <p class="confirm__small">Pedido de demonstração: nada foi cobrado nem enviado.</p>
+      </section>
+
+    </div>
+  </main>
+  <div class="curtain-space" aria-hidden="true"></div>
+
+  <!-- ============ RODAPÉ "CORTINA" (igual ao da página inicial) ============ -->
+  <footer class="site-footer" id="rodape">
+    <img class="site-footer__bg" src="imagens/aurora.jpg" width="1600" height="1012" alt="" aria-hidden="true" loading="lazy">
+
+    <div class="site-footer__inner">
+
+      <div class="footer-top">
+        <p class="footer-top__text" id="newsletter-titulo">Receba novidades, lançamentos e acesso antecipado da Aurora</p>
+
+        <form class="newsletter" action="#" method="post" aria-labelledby="newsletter-titulo">
+          <label class="visually-hidden" for="email">Seu e-mail</label>
+          <input class="newsletter__input" id="email" type="email" name="email" placeholder="E-mail" autocomplete="email" required>
+          <button class="button button--solid wipe" type="submit">Inscrever</button>
+        </form>
+
+        <ul class="social" aria-label="Redes sociais">
+          <li>
+            <a class="social__link wipe" href="#" aria-label="Instagram da Aurora">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"></circle>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="social__link wipe" href="#" aria-label="TikTok da Aurora">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-mark" aria-hidden="true"><span>Aurora</span></div>
+
+      <div class="footer-columns">
+        <nav class="footer-col" aria-labelledby="col-loja">
+          <h2 class="footer-col__title noise" id="col-loja">Loja</h2>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#">Sobre a Aurora</a></li>
+            <li><a class="footer-link" href="#">Contato</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-labelledby="col-suporte">
+          <h2 class="footer-col__title noise" id="col-suporte">Suporte</h2>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="#">Central de ajuda</a></li>
+            <li><a class="footer-link" href="#">Envios e devoluções</a></li>
+            <li><a class="footer-link" href="#">Garantia</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <address class="footer-bottom__info">
+          Rua das Acácias, 128 · Pinheiros, São Paulo/SP ·
+          <a class="footer-link" href="mailto:ola@aurora.example">ola@aurora.example</a>
+        </address>
+        <p class="footer-bottom__copy">© 2026 Aurora</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Ordem: produtos.js (a lista), script.js (menu, rolagem, rodapé), carrinho.js (o carrinho) e
+       por último checkout.js (esta página, que usa o carrinho) -->
+  <script src="produtos.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="carrinho.js" defer></script>
+  <script src="checkout.js" defer></script>
+</body>
+</html>
