@@ -4,6 +4,9 @@
    1) rolagem suave (inércia)   2) rodapé "cortina" cabe na tela?
    3) foco no rodapé   4) aparecimento ao rolar   5) menu por seção
    6) loja (produtos, busca, páginas e filtros)   7) mapa
+   Os produtos e o cartão de produto ficam no produtos.js (carregado antes deste arquivo);
+   a página de produto tem o próprio produto.js. As partes da loja só rodam quando a página
+   tem a grade de produtos, então este arquivo também serve a produto.html.
    ========================================================= */
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -120,6 +123,8 @@ if (!reducedMotion.matches) {
     (event) => {
       if (event.ctrlKey || event.defaultPrevented)
         return; /* Ctrl + roda = zoom do navegador */
+      if (document.querySelector("dialog[open]"))
+        return; /* janela aberta (tabela de medidas): a página atrás fica parada */
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY))
         return; /* rolagem lateral: deixa quieto */
       /* deltaMode: 0 = pixels, 1 = linhas, 2 = páginas. Convertemos tudo para pixels */
@@ -286,8 +291,8 @@ function updateHeaderMode() {
 onScrollFrame(updateHeaderMode);
 
 /* 6) Loja (esboço): produtos, busca, páginas e filtros.
-      - Os produtos vêm da lista PRODUCTS abaixo (24 produtos de teste). Quando houver loja de
-        verdade, essa lista passa a vir de um servidor/arquivo.
+      - Os produtos vêm da lista PRODUCTS do produtos.js (24 produtos de teste). Quando houver
+        loja de verdade, essa lista passa a vir de um servidor/arquivo.
       - Busca (barra do menu): filtra pelo NOME do produto, sem ligar para maiúsculas nem
         acentos ("vestido" acha "Vestido Maré"). Enter busca na hora; digitar e parar por um
         instante também busca. A página desce até o catálogo e mostra só o que combina.
@@ -296,80 +301,11 @@ onScrollFrame(updateHeaderMode);
 const shopGrid = document.querySelector("[data-grid]");
 
 if (shopGrid) {
-  /* Só temos 3 fotos de teste: elas se repetem nos produtos */
-  const PHOTOS = [
-    { src: "imagens/vestido-esmeralda.jpg", w: 335, h: 597, pos: "50% 30%", alt: "Mulher de vestido longo verde-esmeralda bordado com cristais e capa de tule" },
-    { src: "imagens/vestido-mare.jpg", w: 417, h: 626, pos: "50% 35%", alt: "Mulher de cabelos longos em vestido de cetim azul-petróleo, de manga longa e saia ampla" },
-    { src: "imagens/vestido-jardim.jpg", w: 493, h: 740, pos: "50% 35%", alt: "Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos" },
-  ];
-  /* [nome, categoria, preço no Pix, preço antigo (ou null), nota, índice da foto]  (tudo fictício) */
-  const PRODUCTS = [
-    ["Vestido Esmeralda", "Vestidos", 1990, 2490, 4.8, 0],
-    ["Vestido Maré", "Vestidos", 630, 790, 4.7, 1],
-    ["Vestido Jardim", "Vestidos", 368, 460, 4.6, 2],
-    ["Blusa Alba", "Blusas", 189.9, 269.9, 4.5, 1],
-    ["Saia Plissada Lua", "Saias", 259.9, null, 4.4, 2],
-    ["Conjunto Brisa", "Conjuntos", 429.9, 599.9, 4.7, 0],
-    ["Vestido Cais", "Vestidos", 519.9, 649.9, 4.6, 1],
-    ["Calça Alfaiataria Dia", "Calças", 349.9, null, 4.3, 2],
-    ["Camisa Seda Névoa", "Blusas", 399.9, 499.9, 4.8, 0],
-    ["Macacão Sereno", "Conjuntos", 459.9, 659.9, 4.5, 1],
-    ["Kimono Areia", "Blusas", 279.9, 349.9, 4.2, 2],
-    ["Vestido Alvorada", "Vestidos", 589.9, 839.9, 4.9, 0],
-    ["Vestido Orquídea", "Vestidos", 479.9, 599.9, 4.6, 2],
-    ["Blusa Linho Cru", "Blusas", 169.9, null, 4.4, 0],
-    ["Saia Midi Sol", "Saias", 299.9, 399.9, 4.5, 1],
-    ["Conjunto Maresia", "Conjuntos", 519.9, 739.9, 4.7, 2],
-    ["Vestido Orvalho", "Vestidos", 559.9, null, 4.8, 1],
-    ["Calça Pantalona Eva", "Calças", 389.9, 479.9, 4.3, 0],
-    ["Camisa Algodão Cais", "Blusas", 219.9, 289.9, 4.5, 2],
-    ["Vestido Pétala", "Vestidos", 449.9, 639.9, 4.6, 0],
-    ["Saia Plissada Brisa", "Saias", 249.9, null, 4.2, 1],
-    ["Macacão Estrela", "Conjuntos", 489.9, 699.9, 4.7, 2],
-    ["Blusa Cetim Lua", "Blusas", 229.9, 329.9, 4.4, 1],
-    ["Vestido Horizonte", "Vestidos", 619.9, 879.9, 4.9, 0],
-  ];
   const PAGE_SIZE = 12;
-  const money = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const HEART =
-    '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.3 0 5.4 3.3 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"></path></svg>';
-
-  /* Monta o HTML de um cartão (um <li>) a partir de uma linha da lista */
-  function makeCard([name, category, price, old, rating, photoIndex]) {
-    const photo = PHOTOS[photoIndex];
-    const off = old ? Math.round((1 - price / old) * 100) : 0;
-    const score = String(rating).replace(".", ",");
-    const card = document.createElement("li");
-    card.innerHTML = `
-      <article class="card">
-        <div class="card__media">
-          <a href="#" tabindex="-1" aria-hidden="true">
-            <img src="${photo.src}" width="${photo.w}" height="${photo.h}" loading="lazy"
-                 style="object-position: ${photo.pos}" alt="${photo.alt}">
-          </a>
-          <button class="card__fav" type="button" aria-pressed="false" aria-label="Favoritar ${name}">${HEART}</button>
-        </div>
-        <h3 class="card__name"><a href="#">${name}</a></h3>
-        <p class="card__category">${category}</p>
-        <p class="card__price">
-          <strong>${money(price)} no Pix</strong>
-          ${old ? `<s class="card__old">${money(old)}</s><span class="card__off">${off}% off</span>` : ""}
-        </p>
-        <p class="card__rating">
-          <span class="stars" style="--rate:${rating}" role="img" aria-label="Nota ${score} de 5">★★★★★</span>
-          <span class="card__score">${score}</span>
-        </p>
-      </article>`;
-    return card;
-  }
 
   /* --- Estado: o que está sendo buscado e em que página estamos --- */
   let query = "";
   let page = 0;
-
-  /* Tira acentos e maiúsculas: "VESTIDO", "vestído" e "Vestido" viram todos "vestido" */
-  const normalize = (text) =>
-    text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
   /* A lista que está valendo agora: todos os produtos, ou só os que têm a busca no NOME */
   function currentList() {
@@ -464,13 +400,6 @@ if (shopGrid) {
     if (button) goToPage(Number(button.dataset.page));
   });
 
-  /* Favoritar: alterna o coração (esboço: ainda não guarda em lugar nenhum) */
-  shopGrid.addEventListener("click", (event) => {
-    const fav = event.target.closest(".card__fav");
-    if (!fav) return;
-    fav.setAttribute("aria-pressed", String(fav.getAttribute("aria-pressed") !== "true"));
-  });
-
   /* --- Busca (barra do menu) --- */
   const searchForm = document.querySelector(".search");
   const searchInput = document.getElementById("busca");
@@ -507,6 +436,7 @@ if (shopGrid) {
   document.querySelector("[data-search-clear]").addEventListener("click", () => {
     searchInput.value = "";
     applySearch("", false);
+    if (location.search) history.replaceState(null, "", location.pathname + location.hash); /* tira o ?busca= do endereço */
     searchInput.focus({ preventScroll: true });
   });
 
@@ -520,6 +450,14 @@ if (shopGrid) {
   narrow.addEventListener("change", syncFilters);
 
   render();
+
+  /* Veio da página de um produto com uma busca (index.html?busca=vestido)? Aplica ao abrir.
+     Se o endereço já tem "#loja", o navegador mesmo leva até lá: não precisamos rolar. */
+  const incoming = new URLSearchParams(location.search).get("busca");
+  if (incoming) {
+    searchInput.value = incoming;
+    applySearch(incoming, !location.hash);
+  }
 }
 
 /* 7) Mapa: só responde ao mouse/toque depois de um clique nele (senão o mapa "engole" a roda
