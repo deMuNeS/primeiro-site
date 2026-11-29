@@ -53,7 +53,13 @@
     <a class="topbar__home glass wipe" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
-      <a class="topbar__link glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">Carrinho (0)</a>
+      <!-- Carrinho: só o ícone (a sacola balança no hover). O aria-label é o que leitores de tela leem. -->
+      <a class="topbar__link topbar__cart glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">
+        <svg class="cart__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 8h13l1 12.5h-15z"></path>
+          <path d="M9 8V7a3 3 0 0 1 6 0v1"></path>
+        </svg>
+      </a>
       <a class="topbar__link glass wipe reveal" style="--i:3" href="#">Conta</a>
     </nav>
   </header>
@@ -114,6 +120,12 @@
           <h2 class="shop__title" id="loja-titulo">Loja</h2>
           <p class="shop__count" data-shop-count>24 produtos</p>
         </header>
+
+        <!-- Aparece só quando há uma busca ativa (preenchido pelo script.js) -->
+        <p class="shop__search" data-search-info hidden>
+          <span data-search-text></span>
+          <button class="shop__clear" type="button" data-search-clear>Limpar busca</button>
+        </p>
 
         <div class="shop__layout">
 
@@ -209,6 +221,7 @@
 
           <!-- Produtos + paginação -->
           <div class="shop__results">
+            <p class="shop__empty" data-empty hidden></p>
             <ul class="grid" data-grid>
               <!-- os cartões entram aqui (script.js) -->
             </ul>
@@ -218,8 +231,7 @@
               <button class="pager__btn" type="button" data-prev aria-label="Página anterior">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></svg>
               </button>
-              <button class="pager__btn" type="button" data-page="0">1</button>
-              <button class="pager__btn" type="button" data-page="1">2</button>
+              <!-- os botões numerados (1, 2, ...) são criados pelo script.js conforme o número de páginas -->
               <button class="pager__btn" type="button" data-next aria-label="Próxima página">
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
               </button>

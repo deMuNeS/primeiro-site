@@ -2,8 +2,8 @@
    AURORA | script.js
    JavaScript só para o que o CSS não consegue fazer sozinho.
    1) rolagem suave (inércia)   2) rodapé "cortina" cabe na tela?
-   3) foco no rodapé   4) aparecimento ao rolar   5) botão home
-   6) loja (produtos, páginas e filtros)   7) mapa
+   3) foco no rodapé   4) aparecimento ao rolar   5) menu por seção
+   6) loja (produtos, busca, páginas e filtros)   7) mapa
    ========================================================= */
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -246,27 +246,15 @@ function updateReveals() {
 }
 const requestReveals = onScrollFrame(updateReveals);
 
-/* 5) Botão "Aurora" (home) só aparece depois da primeira seção.
-      Observamos o palco da foto: quando ele sai da tela por cima (descontando a altura do menu),
-      ligamos "past-hero" no <body>. O CSS cuida do fade. */
-const stage = document.querySelector(".stage");
-if (stage && "IntersectionObserver" in window) {
-  new IntersectionObserver(
-    ([entry]) => {
-      const leftAbove =
-        !entry.isIntersecting && entry.boundingClientRect.top < 0;
-      document.body.classList.toggle("past-hero", leftAbove);
-    },
-    { rootMargin: "-80px 0px 0px 0px" } /* 80px = altura aproximada do menu */,
-  ).observe(stage);
-}
-
-/* 5b) Menu na loja (segunda seção): o "Aurora" sai do centro e ocupa o lugar do "Ver tudo".
-       - "in-shop" (no <body>) liga enquanto o conteúdo da loja está sob o menu: do começo dos
-         produtos até o fim da seção. Fora dela (primeira e terceira seções) tudo volta ao normal.
-       - O CSS faz o deslizamento com transform: translate(--dock-x, --dock-y). Aqui medimos
-         essas distâncias. Usamos offsetLeft/offsetTop (posição de LAYOUT, que ignora transforms),
-         senão a medida mudaria enquanto o botão se mexe. */
+/* 5) Menu conforme a seção em que você está.
+      O <body> ganha uma classe, e o CSS faz as trocas:
+      - (nenhuma)   primeira seção e o degradê até a loja: "Ver tudo" à esquerda; "Aurora" escondido.
+      - "in-shop"   loja (segunda seção): "Ver tudo" some e o "Aurora" aparece NO LUGAR dele
+                    (troca no mesmo ponto, sem deslizar).
+      - "past-shop" terceira seção: "Ver tudo" volta e o "Aurora" vai para o centro.
+      O deslizamento entre a loja e a terceira seção usa transform: translate(--dock-x, --dock-y);
+      aqui medimos essas distâncias com offsetLeft/offsetTop (posição de LAYOUT, que ignora
+      transforms; senão a medida mudaria enquanto o botão se mexe). */
 const topbar = document.querySelector(".topbar");
 const homeButton = document.querySelector(".topbar__home");
 const shopLink = document.querySelector(".topbar__link--shop");
@@ -277,7 +265,8 @@ function measureDock() {
   if (!topbar || !homeButton || !shopLink) return;
   const dx = shopLink.offsetLeft - homeButton.offsetLeft;
   const dy =
-    shopLink.offsetTop + shopLink.offsetHeight / 2 -
+    shopLink.offsetTop +
+    shopLink.offsetHeight / 2 -
     (homeButton.offsetTop + homeButton.offsetHeight / 2);
   topbar.style.setProperty("--dock-x", `${dx}px`);
   topbar.style.setProperty("--dock-y", `${dy}px`);
@@ -289,19 +278,21 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureDoc
 function updateHeaderMode() {
   if (!shopSection || !shopStart) return;
   const line = 100; /* altura (px) em que o menu "termina" */
-  const inShop =
-    shopStart.getBoundingClientRect().top <= line &&
-    shopSection.getBoundingClientRect().bottom > line;
+  const bottom = shopSection.getBoundingClientRect().bottom;
+  const inShop = shopStart.getBoundingClientRect().top <= line && bottom > line;
   document.body.classList.toggle("in-shop", inShop);
+  document.body.classList.toggle("past-shop", bottom <= line);
 }
 onScrollFrame(updateHeaderMode);
 
-/* 6) Loja (esboço): produtos, páginas e filtros.
-      - Os produtos vêm da lista PAGES abaixo (24 produtos de teste, 2 páginas de 12 = 4 fileiras
-        de 3). Quando houver loja de verdade, essa lista passa a vir de um servidor/arquivo.
-      - Os cartões não têm animação de entrada: já estão na página (o hover dá o destaque).
-      - Trocar de página: a grade some rápido, os produtos novos entram no lugar, e a página
-        desliza de volta para o começo da seção (como se abrisse a página 2 do catálogo). */
+/* 6) Loja (esboço): produtos, busca, páginas e filtros.
+      - Os produtos vêm da lista PRODUCTS abaixo (24 produtos de teste). Quando houver loja de
+        verdade, essa lista passa a vir de um servidor/arquivo.
+      - Busca (barra do menu): filtra pelo NOME do produto, sem ligar para maiúsculas nem
+        acentos ("vestido" acha "Vestido Maré"). Enter busca na hora; digitar e parar por um
+        instante também busca. A página desce até o catálogo e mostra só o que combina.
+      - Páginas de 12 produtos (4 fileiras de 3). Trocar de página: a grade some rápido, os
+        produtos novos entram no lugar e a página desliza de volta ao começo da seção. */
 const shopGrid = document.querySelector("[data-grid]");
 
 if (shopGrid) {
@@ -312,37 +303,33 @@ if (shopGrid) {
     { src: "imagens/vestido-jardim.jpg", w: 493, h: 740, pos: "50% 35%", alt: "Mulher de chapéu de palha e vestido curto azul-marinho com bordados coloridos" },
   ];
   /* [nome, categoria, preço no Pix, preço antigo (ou null), nota, índice da foto]  (tudo fictício) */
-  const PAGES = [
-    [
-      ["Vestido Esmeralda", "Vestidos", 1990, 2490, 4.8, 0],
-      ["Vestido Maré", "Vestidos", 630, 790, 4.7, 1],
-      ["Vestido Jardim", "Vestidos", 368, 460, 4.6, 2],
-      ["Blusa Alba", "Blusas", 189.9, 269.9, 4.5, 1],
-      ["Saia Plissada Lua", "Saias", 259.9, null, 4.4, 2],
-      ["Conjunto Brisa", "Conjuntos", 429.9, 599.9, 4.7, 0],
-      ["Vestido Cais", "Vestidos", 519.9, 649.9, 4.6, 1],
-      ["Calça Alfaiataria Dia", "Calças", 349.9, null, 4.3, 2],
-      ["Camisa Seda Névoa", "Blusas", 399.9, 499.9, 4.8, 0],
-      ["Macacão Sereno", "Conjuntos", 459.9, 659.9, 4.5, 1],
-      ["Kimono Areia", "Blusas", 279.9, 349.9, 4.2, 2],
-      ["Vestido Alvorada", "Vestidos", 589.9, 839.9, 4.9, 0],
-    ],
-    [
-      ["Vestido Orquídea", "Vestidos", 479.9, 599.9, 4.6, 2],
-      ["Blusa Linho Cru", "Blusas", 169.9, null, 4.4, 0],
-      ["Saia Midi Sol", "Saias", 299.9, 399.9, 4.5, 1],
-      ["Conjunto Maresia", "Conjuntos", 519.9, 739.9, 4.7, 2],
-      ["Vestido Orvalho", "Vestidos", 559.9, null, 4.8, 1],
-      ["Calça Pantalona Eva", "Calças", 389.9, 479.9, 4.3, 0],
-      ["Camisa Algodão Cais", "Blusas", 219.9, 289.9, 4.5, 2],
-      ["Vestido Pétala", "Vestidos", 449.9, 639.9, 4.6, 0],
-      ["Saia Plissada Brisa", "Saias", 249.9, null, 4.2, 1],
-      ["Macacão Estrela", "Conjuntos", 489.9, 699.9, 4.7, 2],
-      ["Blusa Cetim Lua", "Blusas", 229.9, 329.9, 4.4, 1],
-      ["Vestido Horizonte", "Vestidos", 619.9, 879.9, 4.9, 0],
-    ],
+  const PRODUCTS = [
+    ["Vestido Esmeralda", "Vestidos", 1990, 2490, 4.8, 0],
+    ["Vestido Maré", "Vestidos", 630, 790, 4.7, 1],
+    ["Vestido Jardim", "Vestidos", 368, 460, 4.6, 2],
+    ["Blusa Alba", "Blusas", 189.9, 269.9, 4.5, 1],
+    ["Saia Plissada Lua", "Saias", 259.9, null, 4.4, 2],
+    ["Conjunto Brisa", "Conjuntos", 429.9, 599.9, 4.7, 0],
+    ["Vestido Cais", "Vestidos", 519.9, 649.9, 4.6, 1],
+    ["Calça Alfaiataria Dia", "Calças", 349.9, null, 4.3, 2],
+    ["Camisa Seda Névoa", "Blusas", 399.9, 499.9, 4.8, 0],
+    ["Macacão Sereno", "Conjuntos", 459.9, 659.9, 4.5, 1],
+    ["Kimono Areia", "Blusas", 279.9, 349.9, 4.2, 2],
+    ["Vestido Alvorada", "Vestidos", 589.9, 839.9, 4.9, 0],
+    ["Vestido Orquídea", "Vestidos", 479.9, 599.9, 4.6, 2],
+    ["Blusa Linho Cru", "Blusas", 169.9, null, 4.4, 0],
+    ["Saia Midi Sol", "Saias", 299.9, 399.9, 4.5, 1],
+    ["Conjunto Maresia", "Conjuntos", 519.9, 739.9, 4.7, 2],
+    ["Vestido Orvalho", "Vestidos", 559.9, null, 4.8, 1],
+    ["Calça Pantalona Eva", "Calças", 389.9, 479.9, 4.3, 0],
+    ["Camisa Algodão Cais", "Blusas", 219.9, 289.9, 4.5, 2],
+    ["Vestido Pétala", "Vestidos", 449.9, 639.9, 4.6, 0],
+    ["Saia Plissada Brisa", "Saias", 249.9, null, 4.2, 1],
+    ["Macacão Estrela", "Conjuntos", 489.9, 699.9, 4.7, 2],
+    ["Blusa Cetim Lua", "Blusas", 229.9, 329.9, 4.4, 1],
+    ["Vestido Horizonte", "Vestidos", 619.9, 879.9, 4.9, 0],
   ];
-  const total = PAGES.flat().length;
+  const PAGE_SIZE = 12;
   const money = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const HEART =
     '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.8 3.7 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.3 0 5.4 3.3 4.2 6.7-1.7 4.7-9.2 9.3-9.2 9.3z"></path></svg>';
@@ -376,50 +363,85 @@ if (shopGrid) {
     return card;
   }
 
+  /* --- Estado: o que está sendo buscado e em que página estamos --- */
+  let query = "";
   let page = 0;
 
-  function render() {
-    shopGrid.replaceChildren(...PAGES[page].map(makeCard));
-    const count = document.querySelector("[data-shop-count]");
-    if (count) count.textContent = `Página ${page + 1} de ${PAGES.length} · ${total} produtos`;
+  /* Tira acentos e maiúsculas: "VESTIDO", "vestído" e "Vestido" viram todos "vestido" */
+  const normalize = (text) =>
+    text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+  /* A lista que está valendo agora: todos os produtos, ou só os que têm a busca no NOME */
+  function currentList() {
+    if (!query) return PRODUCTS;
+    const needle = normalize(query);
+    return PRODUCTS.filter(([name]) => normalize(name).includes(needle));
   }
+  const pageCount = () => Math.max(1, Math.ceil(currentList().length / PAGE_SIZE));
 
-  /* Favoritar: alterna o coração (esboço: ainda não guarda em lugar nenhum) */
-  shopGrid.addEventListener("click", (event) => {
-    const fav = event.target.closest(".card__fav");
-    if (!fav) return;
-    fav.setAttribute("aria-pressed", String(fav.getAttribute("aria-pressed") !== "true"));
-  });
-
-  /* Paginação */
+  /* --- Desenho da tela --- */
+  const countText = document.querySelector("[data-shop-count]");
+  const searchInfo = document.querySelector("[data-search-info]");
+  const searchText = document.querySelector("[data-search-text]");
+  const emptyText = document.querySelector("[data-empty]");
   const pager = document.querySelector("[data-pager]");
   const prevButton = pager.querySelector("[data-prev]");
   const nextButton = pager.querySelector("[data-next]");
-  const numberButtons = [...pager.querySelectorAll("[data-page]")];
-  numberButtons.forEach((button) =>
-    button.setAttribute("aria-label", `Página ${Number(button.dataset.page) + 1}`),
-  );
 
-  function updatePager() {
-    numberButtons.forEach((button) => {
-      if (Number(button.dataset.page) === page) button.setAttribute("aria-current", "page");
-      else button.removeAttribute("aria-current");
-    });
+  const plural = (n) => `${n} ${n === 1 ? "produto" : "produtos"}`;
+
+  function render() {
+    const list = currentList();
+    const pages = pageCount();
+    page = Math.min(page, pages - 1);
+    shopGrid.replaceChildren(
+      ...list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map(makeCard),
+    );
+
+    /* contagem no cabeçalho */
+    countText.textContent =
+      pages > 1 ? `Página ${page + 1} de ${pages} · ${plural(list.length)}` : plural(list.length);
+
+    /* aviso de busca ativa + botão "Limpar busca" */
+    searchInfo.hidden = !query;
+    searchText.textContent = query ? `Resultados para “${query}”` : "";
+
+    /* nenhum resultado */
+    emptyText.hidden = list.length > 0;
+    if (!list.length) {
+      emptyText.textContent = `Nenhum produto encontrado para “${query}”. Tente outro nome, como “vestido” ou “blusa”.`;
+    }
+
+    buildPager(pages);
+  }
+
+  /* Paginação: os botões numerados são criados conforme o número de páginas (some se só há 1) */
+  function buildPager(pages) {
+    pager.querySelectorAll("[data-page]").forEach((button) => button.remove());
+    pager.hidden = pages <= 1;
+    for (let i = 0; i < pages; i++) {
+      const button = document.createElement("button");
+      button.className = "pager__btn";
+      button.type = "button";
+      button.dataset.page = String(i);
+      button.textContent = String(i + 1);
+      button.setAttribute("aria-label", `Página ${i + 1}`);
+      if (i === page) button.setAttribute("aria-current", "page");
+      nextButton.before(button);
+    }
     prevButton.disabled = page === 0;
-    nextButton.disabled = page === PAGES.length - 1;
+    nextButton.disabled = page === pages - 1;
   }
 
   /* Posição (em px de rolagem) do começo da seção, descontando o espaço do menu fixo */
   function shopTop() {
-    const start = document.getElementById("loja");
-    const margin = parseFloat(getComputedStyle(start).scrollMarginTop) || 0;
-    return start.getBoundingClientRect().top + window.scrollY - margin;
+    const margin = parseFloat(getComputedStyle(shopStart).scrollMarginTop) || 0;
+    return shopStart.getBoundingClientRect().top + window.scrollY - margin;
   }
 
   function goToPage(next) {
-    if (next === page || next < 0 || next >= PAGES.length) return;
+    if (next === page || next < 0 || next >= pageCount()) return;
     page = next;
-    updatePager();
     shopGrid.classList.add("is-swapping"); /* a grade some rápido... */
     smoothScrollTo(shopTop()); /* ...a página desliza de volta ao começo da seção... */
     setTimeout(
@@ -437,9 +459,56 @@ if (shopGrid) {
 
   prevButton.addEventListener("click", () => goToPage(page - 1));
   nextButton.addEventListener("click", () => goToPage(page + 1));
-  numberButtons.forEach((button) =>
-    button.addEventListener("click", () => goToPage(Number(button.dataset.page))),
-  );
+  pager.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (button) goToPage(Number(button.dataset.page));
+  });
+
+  /* Favoritar: alterna o coração (esboço: ainda não guarda em lugar nenhum) */
+  shopGrid.addEventListener("click", (event) => {
+    const fav = event.target.closest(".card__fav");
+    if (!fav) return;
+    fav.setAttribute("aria-pressed", String(fav.getAttribute("aria-pressed") !== "true"));
+  });
+
+  /* --- Busca (barra do menu) --- */
+  const searchForm = document.querySelector(".search");
+  const searchInput = document.getElementById("busca");
+
+  /* Aplica uma busca. "scroll" = descer até o catálogo para mostrar o resultado. */
+  function applySearch(value, scroll) {
+    const next = value.trim();
+    if (next !== query) {
+      query = next;
+      page = 0;
+      render();
+    }
+    if (scroll && query) smoothScrollTo(shopTop());
+  }
+
+  /* Enter (ou o botão de buscar do teclado do celular): busca na hora e desce até o catálogo */
+  searchForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    applySearch(searchInput.value, true);
+    searchInput.blur(); /* no celular, fecha o teclado para ver os resultados */
+  });
+
+  /* Digitando: filtra depois de uma pausa de 0,4 s. Desce até o catálogo só se você ainda não
+     estiver nele (senão a página ficaria pulando enquanto você escreve). */
+  let typingTimer;
+  searchInput.addEventListener("input", () => {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(() => {
+      applySearch(searchInput.value, !document.body.classList.contains("in-shop"));
+    }, 400);
+  });
+
+  /* "Limpar busca": esvazia o campo e volta a mostrar todos os produtos */
+  document.querySelector("[data-search-clear]").addEventListener("click", () => {
+    searchInput.value = "";
+    applySearch("", false);
+    searchInput.focus({ preventScroll: true });
+  });
 
   /* Filtros: no desktop o conjunto fica aberto; no celular, fechado (acordeão "Filtros") */
   const filters = document.querySelector(".filters");
@@ -451,7 +520,6 @@ if (shopGrid) {
   narrow.addEventListener("change", syncFilters);
 
   render();
-  updatePager();
 }
 
 /* 7) Mapa: só responde ao mouse/toque depois de um clique nele (senão o mapa "engole" a roda

@@ -238,12 +238,50 @@ a {
     transform 800ms var(--ease-out),
     visibility 0s;
 }
-/* Na loja (segunda seção): o "Aurora" DESLIZA do centro até o lugar do "Ver tudo", que some.
-   O script liga "in-shop" no <body> e mede a distância (--dock-x e --dock-y, em px). No
-   celular ele também encolhe um pouco (--dock-scale) para caber ao lado dos outros botões. */
+/* O "Aurora" muda de lugar conforme a seção (o script liga uma classe no <body>):
+   - primeira seção e degradê até a loja: escondido, "estacionado" no lugar do "Ver tudo"
+     (--dock-x/--dock-y, medidos pelo script);
+   - loja ("in-shop"): o "Ver tudo" some e o "Aurora" APARECE no lugar dele, sem deslizar
+     (troca no mesmo ponto: um some enquanto o outro surge);
+   - terceira seção ("past-shop"): o "Aurora" DESLIZA do lugar do "Ver tudo" até o centro, e
+     o "Ver tudo" volta.
+   Escondido, ele fica invisível, sem clique e fora da ordem do Tab (visibility: hidden); o
+   visibility espera o fade terminar para valer. No celular ele encolhe um pouco (--dock-scale)
+   quando está no lugar do "Ver tudo", para caber ao lado dos outros botões. */
+.js .topbar__home {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(var(--dock-x, 0px), calc(var(--dock-y, 0px) - 8px))
+    scale(var(--dock-scale, 1));
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out),
+    opacity 350ms var(--ease-out),
+    transform 800ms var(--ease-out),
+    visibility 0s 350ms;
+}
 .js body.in-shop .topbar__home {
+  opacity: 1;
+  visibility: visible;
   transform: translate(var(--dock-x, 0px), var(--dock-y, 0px))
     scale(var(--dock-scale, 1));
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out),
+    opacity 450ms var(--ease-out) 200ms, /* espera o "Ver tudo" começar a sumir */
+    transform 800ms var(--ease-out),
+    visibility 0s;
+}
+.js body.past-shop .topbar__home {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    color var(--dur-fast) var(--ease-out) 100ms,
+    background-color var(--dur-fast) var(--ease-out),
+    opacity 450ms var(--ease-out),
+    transform 800ms var(--ease-out),
+    visibility 0s;
 }
 .topbar__link.topbar__link--shop {
   transition:
@@ -263,17 +301,45 @@ a {
     transform 300ms var(--ease-out),
     visibility 0s 300ms;
 }
-/* Só aparece DEPOIS da primeira seção (o script liga "past-hero" no <body>).
-   Escondido, ele fica invisível, sem clique e fora da ordem do Tab (visibility: hidden).
-   O visibility espera 500ms para sumir, assim o fade-out acontece antes. */
-.js body:not(.past-hero) .topbar__home {
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(-10px);
-  transition:
-    opacity 500ms var(--ease-out),
-    transform 500ms var(--ease-out),
-    visibility 0s 500ms;
+
+/* Carrinho: só o ícone (sacola). Vira um botão quadrado; no hover o fundo preenche (wipe) e a
+   sacola balança, como se alguém a tivesse pegado pela alça. */
+.topbar__cart {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+}
+.cart__icon {
+  display: block;
+  transform-origin: 50% 15%; /* gira pela alça, no alto */
+}
+@keyframes cart-swing {
+  0% {
+    transform: rotate(0) translateY(0);
+  }
+  20% {
+    transform: rotate(-14deg) translateY(-2px);
+  }
+  40% {
+    transform: rotate(10deg) translateY(-1px);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+  100% {
+    transform: rotate(0) translateY(0);
+  }
+}
+.topbar__cart:focus-visible .cart__icon {
+  animation: cart-swing 800ms var(--ease-out);
+}
+@media (hover: hover) {
+  .topbar__cart:hover .cart__icon {
+    animation: cart-swing 800ms var(--ease-out);
+  }
 }
 
 /* ---------- 4) BUSCA ----------
@@ -755,7 +821,54 @@ a {
   color: var(--color-ink-muted);
 }
 
+/* Aviso de busca ativa ("Resultados para ...") com o botão de limpar */
+.shop__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+  font-size: 0.9375rem;
+}
+.shop__clear {
+  padding: 0.4rem 0.9rem;
+  background: transparent;
+  border: 1px solid rgba(var(--color-scrim), 0.4);
+  border-radius: 999px;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .shop__clear:hover {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+/* Nenhum produto encontrado */
+.shop__empty {
+  margin: 0;
+  padding: var(--space-4) 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
+/* O atributo "hidden" perde para "display: flex/block" definido acima; aqui garantimos que esconde */
+.shop__search[hidden],
+.shop__empty[hidden],
+.pager[hidden] {
+  display: none;
+}
+
 /* Duas colunas: filtros (largura fixa) | produtos (o resto) */
+
 .shop__layout {
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
