@@ -17,7 +17,8 @@
   const $$ = (selector) => [...page.querySelectorAll(selector)];
 
   /* ---------- Valores de teste ---------- */
-  const EXPRESS_FEE = 39.9; /* entrega expressa */
+  /* (O frete padrão e a entrega expressa, FREE_SHIPPING_FROM, SHIPPING_FEE e EXPRESS_FEE, vêm do
+     produtos.js: a página "Envios e devoluções" usa os mesmos valores.) */
   const COUPON = { code: "BEMVINDA", rate: 0.05 }; /* o cupom citado na página do produto: 5% */
   const ORDER_KEY = "aurora-pedido";
   const cents = (value) => Math.round(value * 100); /* contas em CENTAVOS: sem erro de arredondamento */

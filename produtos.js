@@ -59,7 +59,8 @@ const findProduct = (slug) => PRODUCTS.find((product) => slugify(product[0]) ===
    carrinho (valores de teste). */
 const SIZES = ["PP", "P", "M", "G", "GG"];
 const FREE_SHIPPING_FROM = 400; /* frete grátis a partir de R$ 400 (no Pix) */
-const SHIPPING_FEE = 19.9;
+const SHIPPING_FEE = 19.9; /* entrega padrão abaixo do valor do frete grátis */
+const EXPRESS_FEE = 39.9; /* entrega expressa */
 
 /* Um número "sorteado", mas sempre o mesmo para o mesmo nome (vem das letras do nome). Serve para
    inventar a quantidade de avaliações e quais tamanhos estão esgotados. */

@@ -3387,6 +3387,390 @@ select.field__input {
   }
 }
 
+/* ---------- PÁGINAS DE CONTEÚDO (rodapé: sobre, contato, ajuda, envios, garantia) ----------
+   Usam o mesmo fundo e espaçamento da página do produto (.pdp), com uma coluna mais estreita para
+   o texto ser confortável de ler. Os blocos se repetem: cabeçalho (.page__head), seções separadas
+   por uma linha fina (.page__section), cartões (.tile), passos (.howto), tabelas, perguntas
+   (.faq) e uma chamada final (.page__cta). */
+.page .pdp__inner {
+  max-width: 64rem;
+}
+.page__head {
+  margin: var(--space-3) 0 var(--space-4);
+}
+.page__kicker {
+  margin: 0 0 var(--space-1);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.page__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.page__lead {
+  max-width: 38rem;
+  margin: var(--space-2) 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-ink-muted);
+}
+.page__section {
+  margin-top: clamp(2.5rem, 6vw, 4.5rem);
+  scroll-margin-top: 5rem; /* ao chegar por um link com # (ex.: garantia.html#cuidados), não fica sob o menu */
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.page__heading {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.1;
+}
+.page__text {
+  max-width: 40rem;
+  margin: 0 0 var(--space-2);
+  line-height: 1.7;
+}
+.page__note {
+  margin-top: var(--space-2);
+  font-size: 0.875rem;
+  color: var(--color-ink-muted);
+}
+.page__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page__small {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+
+/* Texto de um lado, foto do outro */
+.page__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.page__cols--top {
+  align-items: stretch;
+  gap: var(--space-2);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--space-3);
+}
+.page__figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-sand-light);
+  box-shadow: 0 26px 50px -28px rgba(var(--color-scrim), 0.5);
+}
+.page__figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 22%;
+}
+
+/* Cartões */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tiles--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tile {
+  padding: var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: calc(var(--radius) + 6px);
+  background: rgba(251, 246, 241, 0.6);
+}
+.tile__kicker {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.tile__title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.tile__text {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--color-ink-muted);
+}
+.tile__list {
+  margin: 0;
+}
+.tile__list > div {
+  padding: 0.625rem 0;
+  border-top: 1px solid rgba(var(--color-scrim), 0.15);
+}
+.tile__list dt {
+  margin-bottom: 0.125rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.tile__list dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.page__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+}
+
+/* Passos numerados */
+.howto {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 44rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: howto;
+}
+.howto li {
+  position: relative;
+  padding-left: 3rem;
+  counter-increment: howto;
+  line-height: 1.6;
+}
+.howto li::before {
+  content: counter(howto);
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.howto strong {
+  display: block;
+  font-size: 0.9375rem;
+}
+.howto span {
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+
+/* Tabelas */
+.page__table-wrap {
+  overflow-x: auto;
+}
+.page__table {
+  width: 100%;
+  min-width: 30rem;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.page__table th,
+.page__table td {
+  padding: 0.875rem 1rem 0.875rem 0;
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+  vertical-align: top;
+  line-height: 1.5;
+}
+.page__table thead th {
+  border-top: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.page__table tbody th {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.page__table tbody tr:last-child th,
+.page__table tbody tr:last-child td {
+  border-bottom: 1px solid rgba(var(--color-scrim), 0.18);
+}
+
+/* Contato */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+}
+.contact__cards {
+  display: grid;
+  gap: var(--space-2);
+}
+textarea.field__input {
+  height: auto;
+  min-height: 9rem;
+  padding: 0.75rem var(--space-2);
+  line-height: 1.5;
+  resize: vertical;
+}
+.page__send {
+  margin-top: var(--space-3);
+}
+
+/* Central de ajuda */
+.faq-search {
+  max-width: 30rem;
+}
+.faq-group {
+  margin-top: var(--space-4);
+}
+.faq-group__title {
+  margin: 0 0 var(--space-1);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.faq {
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.faq:last-child {
+  border-bottom: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.faq > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 56px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+.faq > summary::-webkit-details-marker {
+  display: none;
+}
+.faq > summary::after {
+  /* a setinha, como nos filtros */
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.faq[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+.faq__answer {
+  max-width: 44rem;
+  margin: 0;
+  padding: 0 0 var(--space-2);
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--color-ink-muted);
+}
+.faq-empty {
+  margin-top: var(--space-4);
+}
+
+/* Chamada final */
+.page__cta {
+  margin-top: clamp(3rem, 7vw, 5rem);
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: calc(var(--radius) + 6px);
+  background: rgba(251, 246, 241, 0.6);
+  text-align: center;
+}
+.page__cta .page__text {
+  margin-inline: auto;
+}
+.page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: var(--space-3);
+}
+.page__actions .buy {
+  width: auto;
+  min-width: 15rem;
+}
+/* Botão "de contorno": o mesmo .buy, só que vazado (enche de escuro no hover) */
+.buy--ghost {
+  --wipe-fill: var(--color-ink);
+  --wipe-text: var(--color-cream);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+@media (max-width: 860px) {
+  .page__cols,
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page__cols--top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tiles,
+  .tiles--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .page__figure img {
+    aspect-ratio: 4 / 3;
+    object-position: 50% 25%;
+  }
+}
+@media (max-width: 560px) {
+  .tiles,
+  .tiles--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .page__actions .buy {
+    width: 100%;
+  }
+  .page__cta {
+    padding-inline: var(--space-2);
+  }
+}
+
 /* ---------- RODAPÉ (cortina) ----------
    Fixo na parte de baixo da tela, ATRÁS do <main> (z-index 0 contra 1).
    Só fica visível quando o <main> sobe. */
@@ -3616,10 +4000,13 @@ select.field__input {
   transform-origin: right;
   transition: transform var(--dur-medium) var(--ease-out);
 }
-.footer-link:focus-visible {
+.footer-link:focus-visible,
+.footer-link[aria-current="page"] {
   color: var(--color-cream);
 }
-.footer-link:focus-visible::after {
+.footer-link:focus-visible::after,
+.footer-link[aria-current="page"]::after {
+  /* a página em que você está fica com o sublinhado sempre à mostra */
   transform: scaleX(1);
   transform-origin: left;
 }

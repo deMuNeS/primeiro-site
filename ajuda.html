@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central de ajuda | Aurora</title>
+  <meta name="description" content="Perguntas frequentes da Aurora: pagamento, entrega, trocas e devoluções, tamanhos e cuidados.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js');</script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<!-- Página de conteúdo do rodapé. A classe "past-shop" deixa o menu como na terceira seção da página inicial: "Ver tudo" à esquerda e "Aurora" no centro. -->
+<body id="topo" class="past-shop">
+
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+
+  <!-- ============ BARRA DO TOPO (igual à da página inicial; os links apontam para ela) ============ -->
+  <header class="topbar">
+    <div class="topbar__group">
+
+      <!-- Sem JavaScript esta busca já funciona: o formulário abre index.html?busca=... -->
+      <form class="search glass reveal" style="--i:0" role="search" action="index.html" method="get">
+        <label class="visually-hidden" for="busca">Buscar produtos</label>
+
+        <svg class="search__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path class="search__handle" pathLength="1" d="m20 20-3.5-3.5"></path>
+        </svg>
+
+        <div class="search__field">
+          <input class="search__input" id="busca" type="search" name="busca" placeholder=" " autocomplete="off">
+          <span class="search__label" aria-hidden="true">Buscar</span>
+          <span class="search__caret" aria-hidden="true"></span>
+        </div>
+      </form>
+
+      <a class="topbar__link topbar__link--shop glass wipe reveal" style="--i:1" href="index.html#loja">Ver tudo</a>
+    </div>
+
+    <a class="topbar__home glass wipe reveal" style="--i:1" href="index.html" aria-label="Aurora, voltar à página inicial">Aurora</a>
+
+    <nav class="topbar__group" aria-label="Carrinho">
+      <button class="topbar__link topbar__cart glass wipe reveal" style="--i:2" type="button" aria-haspopup="dialog" aria-label="Abrir carrinho, 0 itens" data-cart-open>
+        <svg class="cart__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 8h13l1 12.5h-15z"></path>
+          <path d="M9 8V7a3 3 0 0 1 6 0v1"></path>
+        </svg>
+        <span class="cart__badge" data-cart-badge aria-hidden="true" hidden>0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ============ CENTRAL DE AJUDA (perguntas frequentes; o paginas.js liga a busca) ============ -->
+  <main id="conteudo" class="pdp page">
+    <div class="pdp__inner">
+
+      <nav class="crumbs" aria-label="Onde você está">
+        <a href="index.html">Início</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Central de ajuda</span>
+      </nav>
+
+      <header class="page__head">
+        <p class="page__kicker">Suporte</p>
+        <h1 class="page__title">Central de ajuda</h1>
+        <p class="page__lead">As respostas para as dúvidas mais comuns. Se não encontrar a sua, é só chamar.</p>
+      </header>
+
+      <div class="faq-search">
+        <label class="field__label" for="ajuda-busca">Buscar na ajuda</label>
+        <input class="field__input" id="ajuda-busca" type="search" placeholder="Ex.: troca, Pix, prazo" autocomplete="off" data-faq-search>
+      </div>
+
+      <div data-faq>
+        <section class="faq-group" aria-labelledby="g-pedidos" data-faq-group>
+          <h2 class="faq-group__title" id="g-pedidos">Pedidos e pagamento</h2>
+          <details class="faq">
+            <summary>Quais formas de pagamento vocês aceitam?</summary>
+            <p class="faq__answer">Pix, cartão de crédito em até 6x sem juros e boleto bancário (vence em 3 dias).</p>
+          </details>
+          <details class="faq">
+            <summary>O que é o preço no Pix?</summary>
+            <p class="faq__answer">É o valor com desconto para pagar à vista no Pix. No cartão e no boleto vale o preço cheio, que aparece riscado ao lado do preço no Pix.</p>
+          </details>
+          <details class="faq">
+            <summary>Como uso um cupom?</summary>
+            <p class="faq__answer">No checkout, no resumo do pedido, digite o código em “Cupom de desconto” e toque em Aplicar. Para testar, use BEMVINDA: 5% de desconto.</p>
+          </details>
+          <details class="faq">
+            <summary>Posso mudar ou cancelar um pedido?</summary>
+            <p class="faq__answer">Antes do envio, sim: <a class="page__link" href="contato.html">fale com a gente</a> com o número do pedido. Depois de enviado, o caminho é a <a class="page__link" href="envios.html">devolução</a>.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="g-entrega" data-faq-group>
+          <h2 class="faq-group__title" id="g-entrega">Entrega</h2>
+          <details class="faq">
+            <summary>Quanto custa e quanto demora a entrega?</summary>
+            <p class="faq__answer">A entrega padrão leva de 3 a 6 dias úteis: é grátis a partir de <span data-price="free">R$ 400,00</span> e custa <span data-price="fee">R$ 19,90</span> abaixo disso. A expressa leva de 1 a 2 dias úteis e custa <span data-price="express">R$ 39,90</span>.</p>
+          </details>
+          <details class="faq">
+            <summary>Posso retirar o pedido na loja?</summary>
+            <p class="faq__answer">Pode, sem custo. O pedido fica pronto em 2 dias úteis na Rua das Acácias, 128, em Pinheiros. Leve um documento com foto.</p>
+          </details>
+          <details class="faq">
+            <summary>Como acompanho o meu pedido?</summary>
+            <p class="faq__answer">Assim que o pedido sai do ateliê, enviamos o código de rastreio por e-mail.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="g-trocas" data-faq-group>
+          <h2 class="faq-group__title" id="g-trocas">Trocas e devoluções</h2>
+          <details class="faq">
+            <summary>Posso trocar ou devolver uma peça?</summary>
+            <p class="faq__answer">Sim. Você tem 7 dias, depois de receber, para desistir da compra (devolução) e 30 dias para trocar de tamanho ou de cor. A peça precisa estar sem uso e com a etiqueta.</p>
+          </details>
+          <details class="faq">
+            <summary>Como peço a troca?</summary>
+            <p class="faq__answer">Escreva pelo <a class="page__link" href="contato.html">formulário de contato</a> com o número do pedido. Enviamos uma etiqueta de postagem ou você leva a peça até a loja.</p>
+          </details>
+          <details class="faq">
+            <summary>Quando recebo o reembolso?</summary>
+            <p class="faq__answer">Pix: até 5 dias úteis. Cartão: em até 2 faturas. Boleto: transferência bancária em até 7 dias úteis. Veja os detalhes em <a class="page__link" href="envios.html">Envios e devoluções</a>.</p>
+          </details>
+        </section>
+        <section class="faq-group" aria-labelledby="g-tamanhos" data-faq-group>
+          <h2 class="faq-group__title" id="g-tamanhos">Tamanhos e cuidados</h2>
+          <details class="faq">
+            <summary>Como escolho o meu tamanho?</summary>
+            <p class="faq__answer">Cada peça tem uma tabela de medidas (busto, cintura e quadril, em centímetros). Entre dois tamanhos, escolha o maior para um caimento mais solto.</p>
+          </details>
+          <details class="faq">
+            <summary>Como cuido das peças?</summary>
+            <p class="faq__answer">Cada tecido pede um cuidado. Reunimos tudo na página de <a class="page__link" href="garantia.html#cuidados">Garantia e cuidados</a>.</p>
+          </details>
+          <details class="faq">
+            <summary>As cores são iguais às das fotos?</summary>
+            <p class="faq__answer">Fotografamos com luz natural, mas a cor pode variar um pouco de acordo com a tela do seu aparelho.</p>
+          </details>
+        </section>
+      </div>
+
+      <p class="page__text faq-empty" role="status" data-faq-empty hidden>Nenhuma pergunta encontrada para essa busca. Tente outra palavra ou <a class="page__link" href="contato.html">fale com a gente</a>.</p>
+
+      <section class="page__cta" aria-labelledby="cta-titulo">
+        <h2 class="page__heading" id="cta-titulo">Não encontrou a sua dúvida?</h2>
+        <p class="page__text">Escreva para a gente: respondemos em até 1 dia útil.</p>
+        <div class="page__actions">
+          <a class="buy wipe" href="contato.html">Falar com a gente</a>
+          <a class="buy buy--ghost wipe" href="envios.html">Envios e devoluções</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="curtain-space" aria-hidden="true"></div>
+
+  <!-- ============ RODAPÉ "CORTINA" (igual ao da página inicial) ============ -->
+  <footer class="site-footer" id="rodape">
+    <img class="site-footer__bg" src="imagens/aurora.jpg" width="1600" height="1012" alt="" aria-hidden="true" loading="lazy">
+
+    <div class="site-footer__inner">
+
+      <div class="footer-top">
+        <p class="footer-top__text" id="newsletter-titulo">Receba novidades, lançamentos e acesso antecipado da Aurora</p>
+
+        <form class="newsletter" action="#" method="post" aria-labelledby="newsletter-titulo">
+          <label class="visually-hidden" for="email">Seu e-mail</label>
+          <input class="newsletter__input" id="email" type="email" name="email" placeholder="E-mail" autocomplete="email" required>
+          <button class="button button--solid wipe" type="submit">Inscrever</button>
+        </form>
+
+        <ul class="social" aria-label="Redes sociais">
+          <li>
+            <a class="social__link wipe" href="#" aria-label="Instagram da Aurora">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"></circle>
+              </svg>
+            </a>
+          </li>
+          <li>
+            <a class="social__link wipe" href="#" aria-label="TikTok da Aurora">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"></path>
+              </svg>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-mark" aria-hidden="true"><span>Aurora</span></div>
+
+      <div class="footer-columns">
+        <nav class="footer-col" aria-labelledby="col-loja">
+          <h2 class="footer-col__title noise" id="col-loja">Loja</h2>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="sobre.html">Sobre a Aurora</a></li>
+            <li><a class="footer-link" href="contato.html">Contato</a></li>
+          </ul>
+        </nav>
+
+        <nav class="footer-col" aria-labelledby="col-suporte">
+          <h2 class="footer-col__title noise" id="col-suporte">Suporte</h2>
+          <ul class="footer-col__list">
+            <li><a class="footer-link" href="ajuda.html" aria-current="page">Central de ajuda</a></li>
+            <li><a class="footer-link" href="envios.html">Envios e devoluções</a></li>
+            <li><a class="footer-link" href="garantia.html">Garantia</a></li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <address class="footer-bottom__info">
+          Rua das Acácias, 128 · Pinheiros, São Paulo/SP ·
+          <a class="footer-link" href="mailto:ola@aurora.example">ola@aurora.example</a>
+        </address>
+        <p class="footer-bottom__copy">© 2026 Aurora</p>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- Ordem: produtos.js (a lista e os valores), script.js (menu, rolagem, rodapé), carrinho.js (o
+       carrinho) e por último paginas.js (esta página: valores de frete, busca da ajuda, contato) -->
+  <script src="produtos.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="carrinho.js" defer></script>
+  <script src="paginas.js" defer></script>
+</body>
+</html>
