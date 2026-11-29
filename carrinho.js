@@ -5,6 +5,7 @@
       os itens continuam lá; e vale para as duas páginas
    2) a JANELA LATERAL do carrinho (criada aqui mesmo, então o HTML não se repete nas páginas)
    3) o botão do menu, que mostra quantos itens há e abre a janela
+   4) o POP-UP "adicionado ao carrinho": aparece por alguns segundos quando uma peça entra
    Quem quiser colocar algo no carrinho chama  Cart.add("vestido-mare", "M")  ou usa um botão
    com  data-add-to-cart="vestido-mare"  (o cartão da loja faz isso).
    Carregue DEPOIS do produtos.js e do script.js.
@@ -83,7 +84,9 @@ const Cart = (function () {
     else items.push({ id, size, qty: Math.min(MAX_QTY, qty) });
     justAdded = lineKey(id, size);
     changed();
-    openDrawer(); /* mostra o carrinho: é o aviso de que deu certo */
+    /* Aviso de que deu certo: um pop-up que some sozinho. Se a janela do carrinho já está aberta
+       (adicionando uma sugestão), não precisa: a lista mesma mostra a peça entrando. */
+    if (!drawer.open) showToast(id, size);
   }
 
   function setQty(key, qty) {
@@ -413,6 +416,81 @@ const Cart = (function () {
   drawer.addEventListener("cancel", (event) => {
     event.preventDefault();
     closeDrawer();
+  });
+
+  /* ---------- O POP-UP "ADICIONADO AO CARRINHO" ----------
+     Um aviso pequeno no canto de cima, perto do carrinho: aparece, fica alguns segundos e some.
+     Se você passa o mouse (ou foca nele com o Tab), ele espera; Esc também o fecha. O botão "Ver
+     carrinho" abre a janela. Só existe um por vez: adicionar de novo troca o conteúdo. */
+  const TOAST_MS = 4000; /* quanto tempo fica na tela */
+  const CHECK_ICON =
+    '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>';
+  const toast = document.createElement("div");
+  toast.className = "toast glass";
+  toast.hidden = true;
+  toast.innerHTML = `
+    <span class="toast__photo"><img alt="" width="44" height="56"></span>
+    <p class="toast__text"><strong data-toast-name></strong><span data-toast-sub></span></p>
+    <button class="toast__action" type="button" data-toast-open>Ver carrinho</button>`;
+  /* Leitores de tela: um aviso falado, separado do visual (o visual não é uma "região viva") */
+  const toastLive = document.createElement("div");
+  toastLive.className = "visually-hidden";
+  toastLive.setAttribute("role", "status");
+  document.body.append(toast, toastLive);
+
+  let toastTimer;
+  let toastLeaveTimer;
+  const hideToast = () => {
+    clearTimeout(toastTimer);
+    if (toast.hidden || toast.classList.contains("is-leaving")) return;
+    if (reducedMotion.matches) {
+      toast.hidden = true;
+      return;
+    }
+    toast.classList.add("is-leaving"); /* some desfocando e subindo um pouco (veja .toast no CSS) */
+    toastLeaveTimer = setTimeout(() => {
+      toast.hidden = true;
+      toast.classList.remove("is-leaving");
+    }, 380);
+  };
+  const armToast = (ms) => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, ms);
+  };
+
+  function showToast(id, size) {
+    const [name, , , , , photoIndex] = findProduct(id);
+    const photo = PHOTOS[photoIndex];
+    const image = toast.querySelector("img");
+    image.src = photo.src;
+    image.style.objectPosition = photo.pos;
+    toast.querySelector("[data-toast-name]").textContent = name;
+    toast.querySelector("[data-toast-sub]").innerHTML = `${CHECK_ICON}Adicionado ao carrinho${size ? ` · Tam. ${size}` : ""}`;
+    toastLive.textContent = "";
+    setTimeout(() => (toastLive.textContent = `${name} adicionado ao carrinho`), 50);
+
+    const alreadyVisible = !toast.hidden && !toast.classList.contains("is-leaving");
+    clearTimeout(toastLeaveTimer);
+    toast.classList.remove("is-leaving", "is-in", "is-bump");
+    toast.hidden = false;
+    void toast.offsetWidth; /* "reinicia" a animação */
+    toast.classList.add(alreadyVisible ? "is-bump" : "is-in"); /* já aberto: só dá um pulinho */
+    armToast(TOAST_MS);
+  }
+
+  /* Parado enquanto o mouse ou o foco estão em cima; depois de sair, mais um instante e some */
+  toast.addEventListener("pointerenter", () => clearTimeout(toastTimer));
+  toast.addEventListener("pointerleave", () => armToast(1500));
+  toast.addEventListener("focusin", () => clearTimeout(toastTimer));
+  toast.addEventListener("focusout", () => armToast(1500));
+  toast.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-toast-open]")) return;
+    hideToast();
+    render();
+    openDrawer();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !toast.hidden && !drawer.open) hideToast();
   });
 
   /* ---------- 3) BOTÕES DA PÁGINA ----------

@@ -36,35 +36,30 @@
   /* Textos que dependem do tipo de peça (tudo inventado) */
   const CATEGORY_INFO = {
     Vestidos: {
-      fabric: "Cetim de viscose com forro",
       fit: "Modelagem fluida, levemente marcada na cintura. Comprimento midi.",
       intro: "Feito para os dias em que você quer se sentir bem sem esforço. O tecido cai solto sobre o corpo, tem toque macio e não amassa fácil, do café da manhã ao jantar.",
       bullets: ["Fecho de zíper invisível nas costas", "Forro em toda a peça", "Comprimento midi"],
       care: "Lavar à mão em água fria. Não torcer nem usar alvejante. Passar do avesso, em temperatura baixa.",
     },
     Blusas: {
-      fabric: "Algodão com toque de seda",
       fit: "Modelagem solta, com comprimento na altura do quadril.",
       intro: "Uma base elegante e confortável para combinar com tudo no guarda-roupa. O tecido é leve, respira bem e mantém o caimento ao longo do dia.",
       bullets: ["Gola com acabamento em viés", "Mangas levemente soltas", "Barra reta"],
       care: "Lavar à máquina no ciclo delicado, em água fria. Secar à sombra.",
     },
     Saias: {
-      fabric: "Crepe leve com forro",
       fit: "Cintura alta com elástico interno. Comprimento midi.",
       intro: "Movimento suave a cada passo. A saia tem caimento fluido e cós confortável, para usar do trabalho ao fim de semana.",
       bullets: ["Cós com elástico embutido", "Forro até o joelho", "Pregas fixadas no cós"],
       care: "Lavar à mão. Secar à sombra e passar em temperatura baixa.",
     },
     Calças: {
-      fabric: "Alfaiataria de viscose e linho",
       fit: "Cintura alta e perna reta, na altura do tornozelo.",
       intro: "Corte reto e limpo, que alonga a silhueta e combina com tudo. O tecido é fresco, com o toque seco da alfaiataria.",
       bullets: ["Zíper e botão frontais", "Dois bolsos laterais", "Passantes para cinto"],
       care: "Lavar à máquina no ciclo delicado, do avesso. Passar em temperatura média.",
     },
     Conjuntos: {
-      fabric: "Linho misto com viscose",
       fit: "Modelagem confortável, que não marca o corpo.",
       intro: "Duas peças pensadas para combinar e também para usar separadas. Um conjunto leve e fresco, ótimo para dias quentes e viagens.",
       bullets: ["Peças vendidas juntas", "Tecido leve e respirável", "Combina com o resto da coleção"],
@@ -140,7 +135,7 @@
   $("[data-details]").innerHTML = [
     ...info.bullets,
     `Cor: ${photo.color}`,
-    `Tecido: ${info.fabric}`,
+    `Tecido: ${FABRIC_NAMES[product[6]]}`,
     `Cuidados: ${info.care}`,
     `Referência: ${reference}`,
   ]
@@ -177,7 +172,7 @@
   });
 
   /* ---------- Adicionar ao carrinho ----------
-     Precisa de um tamanho. Cart.add (carrinho.js) coloca a peça na lista e abre a janela do carrinho. */
+     Precisa de um tamanho. Cart.add (carrinho.js) coloca a peça na lista e mostra o pop-up. */
   const addButton = $("[data-add]");
   addButton.addEventListener("click", () => {
     const chosen = sizesEl.querySelector("input:checked");
@@ -192,12 +187,6 @@
       return;
     }
     Cart.add(slugify(name), chosen.value);
-  });
-
-  /* Favoritos (esboço: ainda não guarda em lugar nenhum) */
-  const favButton = $("[data-fav]");
-  favButton.addEventListener("click", () => {
-    favButton.setAttribute("aria-pressed", String(favButton.getAttribute("aria-pressed") !== "true"));
   });
 
   /* ---------- Compartilhar ---------- */

@@ -244,16 +244,14 @@ a {
      (--dock-x/--dock-y, medidos pelo script);
    - loja ("in-shop"): o "Ver tudo" some e o "Aurora" APARECE no lugar dele, sem deslizar
      (troca no mesmo ponto: um some enquanto o outro surge);
-   - terceira seção ("past-shop"): o "Aurora" DESLIZA do lugar do "Ver tudo" até o centro, e
-     o "Ver tudo" volta.
+   - terceira seção ("past-shop"): o "Aurora" DESLIZA do lugar do "Ver tudo" até o centro (no
+     celular, até ao lado do carrinho), e o "Ver tudo" volta.
    Escondido, ele fica invisível, sem clique e fora da ordem do Tab (visibility: hidden); o
-   visibility espera o fade terminar para valer. No celular ele encolhe um pouco (--dock-scale)
-   quando está no lugar do "Ver tudo", para caber ao lado dos outros botões. */
+   visibility espera o fade terminar para valer. */
 .js .topbar__home {
   opacity: 0;
   visibility: hidden;
-  transform: translate(var(--dock-x, 0px), calc(var(--dock-y, 0px) - 8px))
-    scale(var(--dock-scale, 1));
+  transform: translate(var(--dock-x, 0px), calc(var(--dock-y, 0px) - 8px));
   transition:
     color var(--dur-fast) var(--ease-out) 100ms,
     background-color var(--dur-fast) var(--ease-out),
@@ -264,8 +262,7 @@ a {
 .js body.in-shop .topbar__home {
   opacity: 1;
   visibility: visible;
-  transform: translate(var(--dock-x, 0px), var(--dock-y, 0px))
-    scale(var(--dock-scale, 1));
+  transform: translate(var(--dock-x, 0px), var(--dock-y, 0px));
   transition:
     color var(--dur-fast) var(--ease-out) 100ms,
     background-color var(--dur-fast) var(--ease-out),
@@ -895,8 +892,45 @@ a {
   font-size: 1.5rem;
   line-height: 1.3;
 }
+/* Filtros marcados: um botãozinho por filtro (clicar tira o filtro) e o "Limpar filtros" */
+.shop__active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 var(--space-3);
+}
+.shop__active-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shop__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .shop__chip:hover {
+    background: var(--color-ink-muted);
+  }
+}
 /* O atributo "hidden" perde para "display: flex/block" definido acima; aqui garantimos que esconde */
 .shop__search[hidden],
+.shop__active[hidden],
 .shop__empty[hidden],
 .pager[hidden] {
   display: none;
@@ -981,6 +1015,38 @@ a {
   background: var(--c);
   box-shadow: inset 0 0 0 1px rgba(var(--color-scrim), 0.25);
 }
+/* Número de peças de cada opção, à direita ("(9)") */
+.option__count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+}
+/* Opção sem nenhuma peça (com os outros filtros): apagada e sem clique */
+.option.is-empty {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.option.is-empty input {
+  cursor: not-allowed;
+}
+/* Selo com quantos filtros estão marcados (no título de cada grupo e no "Filtros" do celular) */
+.filter__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 auto 0 0.5rem; /* o "auto" da direita empurra a setinha para a ponta */
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-cream);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.filter__badge[hidden] {
+  display: none;
+}
 
 /* Tamanhos: "pastilhas". O checkbox some e a pastilha inteira vira o botão. */
 .filter__chips {
@@ -1020,6 +1086,15 @@ a {
 .chip input:focus-visible + span {
   outline: 2px solid var(--color-ink);
   outline-offset: 3px;
+}
+/* Tamanho sem peças (com os outros filtros): apagado e riscado */
+.chip input:disabled,
+.chip input:disabled + span {
+  cursor: not-allowed;
+}
+.chip input:disabled + span {
+  opacity: 0.4;
+  text-decoration: line-through;
 }
 
 /* --- Grade de produtos: 3 colunas --- */
@@ -1819,7 +1894,7 @@ html:not(.js) .pager {
   color: #8a2d1f;
 }
 
-/* Botões principais: carrinho (cheio) e favoritos (contorno) */
+/* Botão principal: adicionar ao carrinho */
 .info__actions {
   display: grid;
   gap: 0.75rem;
@@ -1856,50 +1931,6 @@ html:not(.js) .pager {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.save {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  min-height: 56px;
-  border: 1px solid rgba(var(--color-scrim), 0.55);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .save:hover {
-    background: rgba(251, 246, 241, 0.6);
-    border-color: var(--color-ink);
-  }
-}
-.save svg {
-  fill: transparent;
-  transition: fill var(--dur-fast) var(--ease-out);
-}
-.save[aria-pressed="true"] svg {
-  fill: currentColor; /* coração cheio = salvo */
-  animation: heart-pop 400ms var(--ease-spring);
-}
-@keyframes heart-pop {
-  0% {
-    transform: scale(0.6);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
 .share {
   display: flex;
   flex-wrap: wrap;
@@ -2232,11 +2263,7 @@ html:not(.js) .pager {
 }
 @media (max-width: 720px) {
   .pdp {
-    padding: 7.5rem var(--space-2) 5rem; /* o menu tem 2 linhas */
-  }
-  #tamanho,
-  .reviews {
-    scroll-margin-top: 8.5rem;
+    padding: 5.5rem var(--space-2) 5rem;
   }
 }
 
@@ -2702,6 +2729,146 @@ html:not(.js) .pager {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+}
+
+/* ---------- POP-UP "ADICIONADO AO CARRINHO" ----------
+   Um cartão de vidro (a mesma classe .glass do menu) no canto de cima, logo abaixo do menu. Entra
+   subindo e se focando (o mesmo "rise" do resto do site) e sai desfocando. O carrinho.js liga as
+   classes: is-in (entrada), is-bump (já estava aberto: dá um pulinho) e is-leaving (saída). */
+.toast {
+  --glass-alpha: 0.92; /* mais "leitoso" que o menu: o texto precisa ser lido sobre as fotos */
+  position: fixed;
+  top: 5.5rem; /* abaixo do menu (que tem ~76px de altura) */
+  right: var(--space-2);
+  z-index: 30; /* acima do menu (10); a janela do carrinho é camada de topo e fica acima de tudo */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 0.625rem 0.75rem 0.625rem 0.625rem;
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 18px 40px -18px rgba(var(--color-scrim), 0.5);
+}
+.toast[hidden] {
+  display: none;
+}
+.toast.is-in {
+  animation: toast-in 500ms var(--ease-out);
+}
+.toast.is-bump {
+  animation: toast-bump 350ms var(--ease-out);
+}
+.toast.is-leaving {
+  animation: toast-out 380ms ease-in forwards;
+  pointer-events: none;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+@keyframes toast-bump {
+  40% {
+    transform: scale(1.03);
+  }
+}
+.toast__photo {
+  flex: none;
+  width: 2.75rem;
+  height: 3.5rem;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-sand);
+}
+.toast__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.toast__text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 0.125rem;
+  margin: 0;
+  line-height: 1.3;
+}
+.toast__text strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.toast__text span {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  color: #1b5239; /* o mesmo verde dos descontos */
+}
+.toast__text svg {
+  flex: none;
+}
+.toast__action {
+  flex: none;
+  height: 34px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .toast__action:hover {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+.toast :focus-visible {
+  outline-color: var(--color-ink);
+}
+/* Celular: o menu tem uma linha só (60px), então o aviso sobe um pouco e ocupa a largura */
+@media (max-width: 720px) {
+  .toast {
+    top: 4.5rem;
+    right: var(--space-1);
+    left: var(--space-1);
+    width: auto;
+  }
+}
+@media (max-width: 480px) {
+  .toast {
+    gap: 0.625rem;
+  }
+  .toast__action {
+    height: 32px;
+    padding: 0 0.625rem;
+    font-size: 0.625rem;
+    letter-spacing: 0.04em;
+  }
 }
 
 /* Janelas baixas: o rodapé do carrinho fica mais compacto, para sobrar espaço aos itens */
@@ -3281,48 +3448,43 @@ html:not(.js) .pager {
     letter-spacing: 0.02em;
     padding: 0 6px;
   }
+
   .search {
     min-width: 5.5rem;
   }
 }
 
-/* Telas pequenas: não cabem 5 botões numa linha só. O menu vira 2 linhas:
-   em cima o "Aurora" (home), embaixo busca/ver tudo à esquerda e carrinho/conta à direita. */
+/* Telas pequenas: o menu continua numa linha só: busca e "Ver tudo" à esquerda; "Aurora" e
+   carrinho à direita. O "Aurora" fica com a MESMA cara e o MESMO tamanho dos outros botões (fonte
+   sem serifa, 44px de altura): assim, ao ocupar o lugar do "Ver tudo", ele não precisa encolher. */
 @media (max-width: 720px) {
   .topbar {
-    grid-template-columns: 1fr 1fr;
-    grid-template-areas:
-      "home home"
-      "left right";
-    row-gap: 4px;
-  }
-  .topbar {
-    --dock-scale: 0.72; /* o "Aurora" encolhe ao ir para o lugar do "Ver tudo" */
+    grid-template-columns: 1fr auto auto;
+    column-gap: 4px;
   }
   .topbar__home {
-    grid-area: home;
-    min-height: 36px;
-    padding: 0 var(--space-2) 0 calc(var(--space-2) + 0.2em);
-    font-size: 1rem;
+    justify-self: end;
+    padding: 0 var(--space-1) 0 calc(var(--space-1) + 0.12em);
+    font-family: var(--font-body);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
   }
-  .topbar__group:first-child {
-    grid-area: left;
-  }
-  .topbar__group:last-child {
-    grid-area: right;
-  }
-  .stage__title {
-    top: 7.5rem;
-  } /* desce o título para não ficar embaixo da segunda linha do menu */
-  .shop__inner {
-    scroll-margin-top: 6.5rem; /* o menu tem 2 linhas */
+}
+/* (depois do bloco acima, para ele não vencer) Janelas muito estreitas: o "Aurora" acompanha o
+   tamanho menor dos outros botões */
+@media (max-width: 400px) {
+  .topbar__home {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
+    padding: 0 6px 0 calc(6px + 0.1em);
   }
 }
 
 /* Rodapé no celular: colunas uma sobre a outra */
 @media (max-width: 640px) {
   .site-footer__inner {
-    padding: 6.5rem var(--space-2) var(--space-2); /* 6,5rem: o menu agora tem 2 linhas */
+    padding: 5rem var(--space-2) var(--space-2); /* espaço para o menu, que tem 1 linha */
     gap: var(--space-2);
   }
   .footer-columns {

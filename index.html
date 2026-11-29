@@ -52,7 +52,7 @@
     <!-- Botão "home": centralizado no topo, leva ao início da página (#topo = o <body>) -->
     <a class="topbar__home glass wipe" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
 
-    <nav class="topbar__group" aria-label="Carrinho e conta">
+    <nav class="topbar__group" aria-label="Carrinho">
       <!-- Carrinho: só o ícone (a sacola balança no hover), com o número de itens num selo.
            data-cart-open: o carrinho.js abre a janela do carrinho ao clicar e mantém o selo e o
            aria-label (o que leitores de tela leem) atualizados. -->
@@ -63,7 +63,6 @@
         </svg>
         <span class="cart__badge" data-cart-badge aria-hidden="true" hidden>0</span>
       </button>
-      <a class="topbar__link glass wipe reveal" style="--i:3" href="#">Conta</a>
     </nav>
   </header>
 
@@ -97,7 +96,8 @@
         <div class="stage__bottom">
           <p class="tagline noise reveal">Feita para os seus dias de calma</p>
           <p class="lead reveal">Peças em tecidos macios, pensadas para o conforto sem abrir mão da elegância.</p>
-          <a class="button wipe reveal" href="#">
+          <!-- data-promo: o script.js (seção 6) mostra só as peças em promoção ao clicar -->
+          <a class="button wipe reveal" href="#loja" data-promo>
             Ver promoções
             <svg class="button__arrow" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14"></path>
@@ -130,16 +130,23 @@
           <button class="shop__clear" type="button" data-search-clear>Limpar busca</button>
         </p>
 
+        <!-- Filtros marcados (um botão por filtro, para tirar de lá) + "Limpar filtros" (script.js) -->
+        <div class="shop__active" data-active-filters hidden>
+          <ul class="shop__active-list" data-active-list></ul>
+          <button class="shop__clear" type="button" data-filters-clear>Limpar filtros</button>
+        </div>
+
         <div class="shop__layout">
 
-          <!-- Filtros (esboço: abrem e fecham, mas ainda não filtram nada).
+          <!-- Filtros: o script.js (seção 6) liga cada caixa à lista de produtos, mostra quantas
+               peças cada opção tem e apaga as que não têm nenhuma.
                <details>/<summary> é o "acordeão" nativo do HTML: funciona sem JavaScript.
                No celular o conjunto todo vira um acordeão "Filtros" (veja o script.js). -->
           <aside aria-label="Filtros de produtos">
             <details class="filters" open>
               <summary class="filters__summary">Filtros</summary>
 
-              <details class="filter">
+              <details class="filter" open>
                 <summary>Categoria</summary>
                 <div class="filter__options">
                   <label class="option"><input type="checkbox" name="categoria" value="vestidos"> Vestidos</label>
@@ -164,11 +171,9 @@
               <details class="filter">
                 <summary>Cor</summary>
                 <div class="filter__options">
-                  <label class="option"><input type="checkbox" name="cor" value="terracota"> <i class="swatch" style="--c:#b8603f"></i> Terracota</label>
                   <label class="option"><input type="checkbox" name="cor" value="esmeralda"> <i class="swatch" style="--c:#1f5a45"></i> Esmeralda</label>
                   <label class="option"><input type="checkbox" name="cor" value="petroleo"> <i class="swatch" style="--c:#14586b"></i> Azul-petróleo</label>
                   <label class="option"><input type="checkbox" name="cor" value="marinho"> <i class="swatch" style="--c:#1d2a44"></i> Azul-marinho</label>
-                  <label class="option"><input type="checkbox" name="cor" value="areia"> <i class="swatch" style="--c:#d9bba5"></i> Areia</label>
                 </div>
               </details>
 
@@ -186,8 +191,8 @@
                 <summary>Desconto</summary>
                 <div class="filter__options">
                   <label class="option"><input type="checkbox" name="desconto" value="10"> A partir de 10%</label>
+                  <label class="option"><input type="checkbox" name="desconto" value="20"> A partir de 20%</label>
                   <label class="option"><input type="checkbox" name="desconto" value="30"> A partir de 30%</label>
-                  <label class="option"><input type="checkbox" name="desconto" value="50"> A partir de 50%</label>
                 </div>
               </details>
 

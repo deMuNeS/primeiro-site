@@ -294,9 +294,12 @@ function updateHeaderMode() {
 }
 onScrollFrame(updateHeaderMode);
 
-/* 6) Loja (esboço): produtos, busca, páginas e filtros.
+/* 6) Loja (esboço): produtos, busca, filtros e páginas.
       - Os produtos vêm da lista PRODUCTS do produtos.js (24 produtos de teste). Quando houver
         loja de verdade, essa lista passa a vir de um servidor/arquivo.
+      - Filtros (coluna da esquerda): categoria, tamanho, cor, preço, desconto, tecido, ocasião e
+        coleção. Funcionam junto com a busca. Cada opção mostra quantas peças tem e fica apagada
+        se não tiver nenhuma; os filtros marcados aparecem como botões acima da grade.
       - Busca (barra do menu): filtra pelo NOME do produto, sem ligar para maiúsculas nem
         acentos ("vestido" acha "Vestido Maré"). Enter busca na hora; digitar e parar por um
         instante também busca. A página desce até o catálogo e mostra só o que combina.
@@ -311,26 +314,116 @@ if (shopGrid) {
   let query = "";
   let page = 0;
 
-  /* A lista que está valendo agora: todos os produtos, ou só os que têm a busca no NOME */
+  /* --- Filtros ---
+     Cada caixa de .filters tem um "name" (o grupo: categoria, tamanho, cor...) e um "value" (a
+     opção). O FACETS (produtos.js) diz o que cada peça tem em cada grupo.
+     Regra: dentro de um grupo vale QUALQUER opção marcada; entre grupos valem TODOS. */
+  const filterInputs = [...document.querySelectorAll(".filters input[type='checkbox']")];
+  const GROUPS = [...new Set(filterInputs.map((input) => input.name))];
+  let selected = {}; /* { categoria: Set(["vestidos"]), tamanho: Set(), ... } */
+
+  function readFilters() {
+    selected = Object.fromEntries(
+      GROUPS.map((group) => [
+        group,
+        new Set(filterInputs.filter((i) => i.name === group && i.checked).map((i) => i.value)),
+      ]),
+    );
+  }
+
+  /* A peça passa? Tem que combinar com a busca (no NOME) e com cada grupo que tem algo marcado.
+     "skipGroup" ignora um grupo: serve para contar quantas peças uma opção teria. */
+  function passes(product, skipGroup) {
+    if (query && !normalize(product[0]).includes(normalize(query))) return false;
+    return GROUPS.every(
+      (group) =>
+        group === skipGroup ||
+        selected[group].size === 0 ||
+        FACETS[group](product).some((value) => selected[group].has(value)),
+    );
+  }
+
+  /* A lista que está valendo agora */
   function currentList() {
-    if (!query) return PRODUCTS;
-    const needle = normalize(query);
-    return PRODUCTS.filter(([name]) => normalize(name).includes(needle));
+    return PRODUCTS.filter((product) => passes(product, null));
   }
   const pageCount = () => Math.max(1, Math.ceil(currentList().length / PAGE_SIZE));
+
+  /* Prepara as opções: guarda o texto de cada uma (para os botões dos filtros marcados) e põe ao
+     lado o número de peças, o "(9)". As pastilhas de tamanho não têm número: só ficam apagadas. */
+  filterInputs.forEach((input) => {
+    const label = input.closest("label");
+    label.dataset.label = label.textContent.replace(/\s+/g, " ").trim();
+    if (!label.classList.contains("chip")) {
+      const count = document.createElement("span");
+      count.className = "option__count";
+      label.append(count);
+    }
+  });
+  /* Selo com quantos filtros estão marcados: em cada grupo e no "Filtros" do celular */
+  const addBadge = (summary) => {
+    const badge = document.createElement("span");
+    badge.className = "filter__badge";
+    badge.hidden = true;
+    summary.append(badge);
+    return badge;
+  };
+  document.querySelectorAll(".filter > summary").forEach(addBadge);
+  const totalBadge = addBadge(document.querySelector(".filters__summary"));
+  readFilters();
 
   /* --- Desenho da tela --- */
   const countText = document.querySelector("[data-shop-count]");
   const searchInfo = document.querySelector("[data-search-info]");
   const searchText = document.querySelector("[data-search-text]");
   const emptyText = document.querySelector("[data-empty]");
+  const activeBox = document.querySelector("[data-active-filters]");
+  const activeList = document.querySelector("[data-active-list]");
   const pager = document.querySelector("[data-pager]");
   const prevButton = pager.querySelector("[data-prev]");
   const nextButton = pager.querySelector("[data-next]");
 
   const plural = (n) => `${n} ${n === 1 ? "produto" : "produtos"}`;
 
+  /* Desenha a parte dos filtros: o número de cada opção (levando em conta a busca e os OUTROS
+     grupos marcados), as opções sem peças apagadas, os selos e os botões dos filtros marcados */
+  function updateFilterUi() {
+    filterInputs.forEach((input) => {
+      const label = input.closest("label");
+      const total = PRODUCTS.filter(
+        (product) => passes(product, input.name) && FACETS[input.name](product).includes(input.value),
+      ).length;
+      const count = label.querySelector(".option__count");
+      if (count) count.textContent = `(${total})`;
+      const none = total === 0 && !input.checked; /* sem peças: não adianta marcar */
+      input.disabled = none;
+      label.classList.toggle("is-empty", none);
+    });
+
+    document.querySelectorAll(".filter").forEach((group) => {
+      const n = group.querySelectorAll("input:checked").length;
+      const badge = group.querySelector(".filter__badge");
+      badge.hidden = n === 0;
+      badge.textContent = String(n);
+    });
+
+    const checked = filterInputs.filter((input) => input.checked);
+    totalBadge.hidden = checked.length === 0;
+    totalBadge.textContent = String(checked.length);
+    activeBox.hidden = checked.length === 0;
+    activeList.replaceChildren(
+      ...checked.map((input) => {
+        const label = input.closest("label").dataset.label;
+        const text = input.name === "tamanho" ? `Tamanho ${label}` : label;
+        const item = document.createElement("li");
+        item.innerHTML = `<button class="shop__chip" type="button" data-group="${input.name}" data-value="${input.value}" aria-label="Remover filtro: ${text}">${text}<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>`;
+        return item;
+      }),
+    );
+  }
+
   function render() {
+    updateFilterUi();
     const list = currentList();
     const pages = pageCount();
     page = Math.min(page, pages - 1);
@@ -349,7 +442,9 @@ if (shopGrid) {
     /* nenhum resultado */
     emptyText.hidden = list.length > 0;
     if (!list.length) {
-      emptyText.textContent = `Nenhum produto encontrado para “${query}”. Tente outro nome, como “vestido” ou “blusa”.`;
+      emptyText.textContent = filterInputs.some((input) => input.checked)
+        ? `Nenhuma peça combina com ${query ? `“${query}” e com ` : ""}os filtros escolhidos. Tente tirar algum filtro.`
+        : `Nenhum produto encontrado para “${query}”. Tente outro nome, como “vestido” ou “blusa”.`;
     }
 
     buildPager(pages);
@@ -443,6 +538,67 @@ if (shopGrid) {
     if (location.search) history.replaceState(null, "", location.pathname + location.hash); /* tira o ?busca= do endereço */
     searchInput.focus({ preventScroll: true });
   });
+
+  /* --- Filtros: marcar, tirar, limpar --- */
+  let swapTimer;
+  /* Os filtros mudaram: volta à página 1; a grade some rápido e volta com as peças certas.
+     (A página não rola: a coluna de filtros acompanha você e você vê o resultado mudar.) */
+  function filtersChanged() {
+    readFilters();
+    page = 0;
+    updateFilterUi();
+    clearTimeout(swapTimer);
+    shopGrid.classList.add("is-swapping");
+    swapTimer = setTimeout(
+      () => {
+        render();
+        shopGrid.classList.remove("is-swapping");
+      },
+      reducedMotion.matches ? 0 : 180,
+    );
+  }
+
+  document.querySelector(".filters").addEventListener("change", (event) => {
+    if (event.target.matches("input[type='checkbox']")) filtersChanged();
+  });
+
+  /* Botão de um filtro marcado: tira aquele filtro */
+  activeList.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-group]");
+    if (!chip) return;
+    const input = filterInputs.find((i) => i.name === chip.dataset.group && i.value === chip.dataset.value);
+    if (!input) return;
+    input.checked = false;
+    filtersChanged();
+    /* o botão clicado sumiu: o foco do teclado vai para o próximo (ou para o título da loja) */
+    const next = activeList.querySelector("button");
+    const title = document.getElementById("loja-titulo");
+    title.setAttribute("tabindex", "-1");
+    (next || title).focus({ preventScroll: true });
+  });
+
+  /* "Limpar filtros" tira todos (a busca fica) */
+  document.querySelector("[data-filters-clear]").addEventListener("click", () => {
+    filterInputs.forEach((input) => (input.checked = false));
+    filtersChanged();
+    const title = document.getElementById("loja-titulo");
+    title.setAttribute("tabindex", "-1");
+    title.focus({ preventScroll: true });
+  });
+
+  /* "Ver promoções" (botão da primeira seção, href="#loja"): recomeça a loja só com as peças em
+     promoção (desconto a partir de 10%). A rolagem até a loja é feita pelo link mesmo (seção 1). */
+  document.querySelectorAll("[data-promo]").forEach((link) =>
+    link.addEventListener("click", () => {
+      query = "";
+      searchInput.value = "";
+      filterInputs.forEach((input) => {
+        input.disabled = false;
+        input.checked = input.name === "desconto" && input.value === "10";
+      });
+      filtersChanged();
+    }),
+  );
 
   /* Filtros: no desktop o conjunto fica aberto; no celular, fechado (acordeão "Filtros") */
   const filters = document.querySelector(".filters");
