@@ -123,8 +123,12 @@ if (!reducedMotion.matches) {
     (event) => {
       if (event.ctrlKey || event.defaultPrevented)
         return; /* Ctrl + roda = zoom do navegador */
-      if (document.querySelector("dialog[open]"))
-        return; /* janela aberta (tabela de medidas): a página atrás fica parada */
+      if (document.querySelector("dialog[open]")) {
+        /* Janela aberta (carrinho, tabela de medidas): a página atrás fica parada. Só a lista de
+           itens do carrinho rola, e aí deixamos o navegador cuidar (rolagem normal). */
+        if (!event.target.closest(".cart__body")) event.preventDefault();
+        return;
+      }
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY))
         return; /* rolagem lateral: deixa quieto */
       /* deltaMode: 0 = pixels, 1 = linhas, 2 = páginas. Convertemos tudo para pixels */

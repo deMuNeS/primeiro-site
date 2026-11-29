@@ -53,13 +53,16 @@
     <a class="topbar__home glass wipe" href="#topo" aria-label="Aurora, voltar ao início da página">Aurora</a>
 
     <nav class="topbar__group" aria-label="Carrinho e conta">
-      <!-- Carrinho: só o ícone (a sacola balança no hover). O aria-label é o que leitores de tela leem. -->
-      <a class="topbar__link topbar__cart glass wipe reveal" style="--i:2" href="#" aria-label="Carrinho, 0 itens">
+      <!-- Carrinho: só o ícone (a sacola balança no hover), com o número de itens num selo.
+           data-cart-open: o carrinho.js abre a janela do carrinho ao clicar e mantém o selo e o
+           aria-label (o que leitores de tela leem) atualizados. -->
+      <button class="topbar__link topbar__cart glass wipe reveal" style="--i:2" type="button" aria-haspopup="dialog" aria-label="Abrir carrinho, 0 itens" data-cart-open>
         <svg class="cart__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M5.5 8h13l1 12.5h-15z"></path>
           <path d="M9 8V7a3 3 0 0 1 6 0v1"></path>
         </svg>
-      </a>
+        <span class="cart__badge" data-cart-badge aria-hidden="true" hidden>0</span>
+      </button>
       <a class="topbar__link glass wipe reveal" style="--i:3" href="#">Conta</a>
     </nav>
   </header>
@@ -373,8 +376,9 @@
     </div>
   </footer>
 
-  <!-- produtos.js primeiro (a lista de produtos), depois o script.js que a usa -->
+  <!-- Ordem: produtos.js (a lista de produtos), script.js (menu, rolagem, loja), carrinho.js (o carrinho) -->
   <script src="produtos.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="carrinho.js" defer></script>
 </body>
 </html>

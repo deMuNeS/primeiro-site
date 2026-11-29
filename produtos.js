@@ -52,14 +52,32 @@ const slugify = (name) => normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^
 const productUrl = (product) => `produto.html?p=${slugify(product[0])}`;
 const findProduct = (slug) => PRODUCTS.find((product) => slugify(product[0]) === slug);
 
+/* Tamanhos à venda, frete e quantidade máxima por item: usados pela página do produto e pelo
+   carrinho (valores de teste). */
+const SIZES = ["PP", "P", "M", "G", "GG"];
+const FREE_SHIPPING_FROM = 400; /* frete grátis a partir de R$ 400 (no Pix) */
+const SHIPPING_FEE = 19.9;
+
+/* Um número "sorteado", mas sempre o mesmo para o mesmo nome (vem das letras do nome). Serve para
+   inventar a quantidade de avaliações e quais tamanhos estão esgotados. */
+const nameSeed = (name) => [...name].reduce((hash, letter) => (hash * 31 + letter.charCodeAt(0)) >>> 0, 7);
+
+/* Tamanhos esgotados de uma peça (inventados, mas sempre os mesmos para a mesma peça) */
+function soldOutSizes(product) {
+  const seed = nameSeed(product[0]);
+  const out = new Set(SIZES.filter((size, i) => (seed + i * 3) % 5 === 0));
+  if (SIZES.length - out.size < 3) out.clear(); /* sempre sobram opções */
+  return out;
+}
+
 /* Ícone da sacola (o mesmo do carrinho do menu) */
 const CART_ICON =
   '<svg class="cart__icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l1 12.5h-15z"></path><path d="M9 8V7a3 3 0 0 1 6 0v1"></path></svg>';
 
 /* Monta o HTML de um cartão (um <li>) a partir de uma linha da lista.
    O link do NOME cobre o cartão inteiro (veja .card__link no CSS): clicar em qualquer ponto abre
-   a página do produto. O ícone de carrinho (só aparece no hover) leva à mesma página, já na
-   escolha de tamanho: o carrinho de verdade vem depois. */
+   a página do produto. O botão de carrinho (só aparece no hover) coloca a peça no carrinho: o
+   carrinho.js escuta cliques em qualquer elemento com data-add-to-cart="id-da-peca". */
 function makeCard(product) {
   const [name, category, price, old, rating, photoIndex] = product;
   const photo = PHOTOS[photoIndex];
@@ -72,7 +90,7 @@ function makeCard(product) {
       <div class="card__media">
         <img src="${photo.src}" width="${photo.w}" height="${photo.h}" loading="lazy"
              style="object-position: ${photo.pos}" alt="${photo.alt}">
-        <a class="card__cart" href="${url}#tamanho" aria-label="Escolher o tamanho de ${name} e adicionar ao carrinho">${CART_ICON}</a>
+        <button class="card__cart" type="button" data-add-to-cart="${slugify(name)}" aria-label="Adicionar ${name} ao carrinho">${CART_ICON}</button>
       </div>
       <h3 class="card__name"><a class="card__link" href="${url}">${name}</a></h3>
       <p class="card__category">${category}</p>

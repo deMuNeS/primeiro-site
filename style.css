@@ -309,6 +309,40 @@ a {
   justify-content: center;
   width: 44px;
   padding: 0;
+  font: inherit; /* é um <button>: sem isto ele usaria a fonte padrão do sistema */
+  cursor: pointer;
+}
+/* Selo com o número de itens no carrinho (o carrinho.js escreve o número e liga/desliga o selo) */
+.cart__badge {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-photo-edge);
+  color: var(--color-cream);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.cart__badge[hidden] {
+  display: none;
+}
+.cart__badge.is-pop {
+  animation: badge-pop 450ms var(--ease-spring);
+}
+@keyframes badge-pop {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 .cart__icon {
   display: block;
@@ -1053,8 +1087,9 @@ a {
   height: 100%;
   object-fit: cover;
 }
-/* Carrinho: círculo creme no canto da foto. Fica escondido e SÓ APARECE quando o mouse está sobre
-   o cartão (ou o foco do teclado está nele); no celular, que não tem "hover", fica sempre à vista.
+/* Botão de carrinho (coloca a peça no carrinho): círculo creme no canto da foto. Fica escondido e
+   SÓ APARECE quando o mouse está sobre o cartão (ou o foco do teclado está nele); no celular, que
+   não tem "hover", fica sempre à vista.
    No hover do próprio botão ele escurece e a sacola balança (a mesma animação do menu).
    Escondido por opacidade (e não visibility) para o Tab continuar chegando nele: ao focar,
    o cartão inteiro o revela. z-index 1 = fica por cima do link que cobre o cartão. */
@@ -1067,9 +1102,12 @@ a {
   place-items: center;
   width: 40px;
   height: 40px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: var(--color-cream);
   color: var(--color-ink);
+  cursor: pointer;
   opacity: 0;
   transform: translateY(-6px) scale(0.85);
   transition:
@@ -1435,9 +1473,8 @@ html:not(.js) .pager {
 }
 
 /* ---------- PÁGINA DO PRODUTO (produto.html) ----------
-   Duas colunas: fotos à esquerda (miniaturas + foto grande, que fica "grudada" na tela enquanto
-   as informações rolam) e informações à direita. Embaixo, outras peças. No celular vira uma
-   coluna só: foto grande, miniaturas e as informações. */
+   Duas colunas: a foto à esquerda (fica "grudada" na tela enquanto as informações rolam) e as
+   informações à direita. Embaixo, outras peças. No celular vira uma coluna só. */
 .pdp {
   min-height: 100vh;
   min-height: 100svh;
@@ -1505,71 +1542,25 @@ html:not(.js) .pager {
 
 .pdp__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
   gap: clamp(2rem, 5vw, 4.5rem);
   align-items: start;
 }
 
-/* --- Fotos --- */
+/* --- Foto ---
+   Uma foto por peça (a que você enviou). A caixa tem a proporção da própria foto (--ratio, que o
+   produto.js escreve), então a foto aparece inteira, sem cortes. Em telas altas ela fica "grudada"
+   enquanto as informações rolam, e nunca passa da altura da janela (por isso a largura é limitada). */
 .gallery {
-  position: sticky; /* a foto acompanha a rolagem enquanto você lê as informações */
+  position: sticky;
   top: 6rem;
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: start;
 }
-.gallery__thumbs {
-  display: grid;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.thumb,
-.color {
-  display: block;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid rgba(var(--color-scrim), 0.25);
-  border-radius: 8px;
-  background: var(--color-sand-light);
-  opacity: 0.75;
-  cursor: pointer;
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    box-shadow var(--dur-fast) var(--ease-out);
-}
-.thumb img,
-.color img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 600ms var(--ease-out);
-}
-.thumb[aria-current="true"],
-.color[aria-pressed="true"] {
-  opacity: 1;
-  border-color: var(--color-ink);
-  box-shadow: 0 0 0 1px var(--color-ink);
-}
-@media (hover: hover) {
-  .thumb:hover,
-  .color:hover {
-    opacity: 1;
-  }
-}
-
 .gallery__main {
   position: relative;
-  aspect-ratio: 3 / 4;
-  min-height: 22rem;
-  max-height: calc(100vh - 8rem); /* em telas baixas a foto encolhe e cabe inteira */
-  max-height: calc(100svh - 8rem);
+  aspect-ratio: var(--ratio, 0.75);
+  width: min(100%, calc((100vh - 8rem) * var(--ratio, 0.75)));
+  width: min(100%, calc((100svh - 8rem) * var(--ratio, 0.75)));
+  margin-inline: auto; /* centralizada na coluna */
   overflow: hidden;
   border-radius: var(--radius);
   background: var(--color-sand-light); /* cor de espera enquanto a foto carrega */
@@ -1580,49 +1571,7 @@ html:not(.js) .pager {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* trocar de recorte desliza o zoom; trocar de cor apaga e acende (classe is-changing) */
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 600ms var(--ease-out),
-    transform-origin 600ms var(--ease-out);
 }
-.gallery__image.is-changing {
-  opacity: 0;
-}
-.gallery__arrows {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  display: flex;
-  gap: 0.5rem;
-}
-.gallery__arrow {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(251, 246, 241, 0.92);
-  color: var(--color-ink);
-  box-shadow: 0 2px 10px rgba(var(--color-scrim), 0.2);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-@media (hover: hover) {
-  .gallery__arrow:hover {
-    background: var(--color-ink);
-    color: var(--color-cream);
-  }
-}
-.gallery__arrow:active {
-  transform: scale(0.92);
-}
-
 /* --- Informações --- */
 .info {
   display: grid;
@@ -1736,7 +1685,7 @@ html:not(.js) .pager {
   margin-bottom: var(--space-1);
 }
 
-/* Cores: miniaturas pequenas */
+/* Cores: miniaturas pequenas (por enquanto só uma: a cor da foto enviada, sempre "escolhida") */
 .colors {
   display: flex;
   flex-wrap: wrap;
@@ -1746,7 +1695,20 @@ html:not(.js) .pager {
   list-style: none;
 }
 .color {
+  display: block;
   width: 3.5rem;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--color-ink);
+  border-radius: 8px;
+  background: var(--color-sand-light);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+.color img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Dica de tamanho */
@@ -1890,9 +1852,9 @@ html:not(.js) .pager {
 .buy:active {
   transform: scale(0.99);
 }
-.buy.is-done {
-  background: #1b5239;
-  border-color: #1b5239;
+.buy:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .save {
   display: flex;
@@ -2181,9 +2143,6 @@ html:not(.js) .pager {
     transform: none;
   }
 }
-html:has(dialog[open]) {
-  overflow: hidden; /* a página atrás fica parada enquanto a janela está aberta */
-}
 .sizes-dialog__body {
   position: relative;
   padding: var(--space-4) var(--space-2) var(--space-3);
@@ -2256,21 +2215,16 @@ html:has(dialog[open]) {
     flex-basis: calc((100% - 2 * 1.25rem) / 3);
   }
 }
-/* Produto no celular: uma coluna (foto grande, miniaturas e depois as informações) */
+/* Produto no celular: uma coluna (foto e depois as informações) */
 @media (max-width: 860px) {
   .pdp__layout {
     grid-template-columns: minmax(0, 1fr);
   }
   .gallery {
     position: static;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .gallery__thumbs {
-    order: 2; /* as miniaturas vão para baixo da foto grande */
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .gallery__main {
-    max-height: none;
+    width: 100%; /* no celular a foto usa a largura toda (a página rola normalmente) */
   }
   .related__list > li {
     flex-basis: calc((100% - 1.25rem) / 2);
@@ -2283,6 +2237,500 @@ html:has(dialog[open]) {
   #tamanho,
   .reviews {
     scroll-margin-top: 8.5rem;
+  }
+}
+
+/* ---------- CARRINHO (janela lateral) ----------
+   O carrinho.js cria esta janela (<dialog class="cart">) e a abre com showModal(): ela fica por
+   cima de tudo, escurece o resto e desliza da direita. Por dentro, uma coluna de três partes:
+   cabeçalho (fixo), corpo (rola: itens e sugestões) e rodapé (fixo: preços e botões). */
+.cart {
+  position: fixed;
+  inset: 0 0 0 auto; /* colada na direita, de ponta a ponta na altura */
+  width: min(28rem, 100vw);
+  max-width: none;
+  height: 100vh;
+  height: 100svh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.5);
+  background: var(--color-sand-light);
+  color: var(--color-ink);
+  box-shadow: -30px 0 80px -30px rgba(var(--color-scrim), 0.55);
+}
+.cart::backdrop {
+  background: rgba(var(--color-scrim), 0.5);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.cart :focus-visible {
+  outline-color: var(--color-ink);
+}
+.cart [hidden] {
+  display: none !important;
+}
+.cart[open] {
+  animation: cart-in 420ms var(--ease-out);
+}
+.cart[open]::backdrop {
+  animation: fade-in 420ms var(--ease-out);
+}
+/* Fechando: desliza para fora (o carrinho.js tira o "open" só depois que isto termina) */
+.cart.is-closing {
+  animation: cart-out 300ms ease-in forwards;
+}
+.cart.is-closing::backdrop {
+  animation: fade-out 300ms ease-in forwards;
+}
+@keyframes cart-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes cart-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.cart__panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.cart__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-2);
+}
+.cart__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1;
+}
+.cart__count {
+  margin-left: 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+.cart__close,
+.citem__remove {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .cart__close:hover,
+  .citem__remove:hover {
+    background: rgba(var(--color-scrim), 0.1);
+  }
+}
+
+/* Corpo: é ele que rola (o cabeçalho e o rodapé ficam parados) */
+.cart__body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain; /* ao chegar no fim da lista, a página atrás não "puxa" junto */
+}
+
+/* Frete grátis: texto e uma barrinha que enche conforme o total sobe */
+.cart__ship {
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+}
+.cart__bar {
+  display: block;
+  height: 4px;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--color-scrim), 0.15);
+}
+.cart__bar > span {
+  display: block;
+  width: calc(var(--p, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: #1b5239;
+  transition: width 600ms var(--ease-out);
+}
+
+/* Itens */
+.cart__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.citem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  gap: var(--space-2);
+  margin: 0 -0.5rem;
+  padding: var(--space-2) 0.5rem;
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+  border-radius: var(--radius);
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+}
+.citem:first-child {
+  border-top-color: transparent;
+}
+.citem.is-leaving {
+  opacity: 0;
+  transform: translateX(24px);
+}
+.citem.is-new {
+  animation: citem-new 1600ms var(--ease-out);
+}
+@keyframes citem-new {
+  from {
+    background: rgba(251, 246, 241, 0.95);
+  }
+  to {
+    background: rgba(251, 246, 241, 0);
+  }
+}
+.citem__photo {
+  display: block;
+  align-self: start;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-sand);
+}
+.citem__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.citem__name {
+  margin: 0;
+  padding-right: 2.25rem; /* espaço para o botão de remover */
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.citem__meta {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+}
+.citem__remove {
+  position: absolute;
+  top: calc(var(--space-2) - 0.375rem);
+  right: 0.125rem;
+  width: 36px;
+  height: 36px;
+}
+.citem__size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.citem__select {
+  height: 36px;
+  padding: 0 0.5rem;
+  border: 1px solid rgba(var(--color-scrim), 0.4);
+  border-radius: 8px;
+  background: rgba(251, 246, 241, 0.7);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+/* Peça sem tamanho depois de tentar prosseguir: a caixa fica vermelha */
+.citem.is-missing .citem__select {
+  border-color: #8a2d1f;
+  box-shadow: 0 0 0 1px #8a2d1f;
+}
+.citem__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  margin-top: 0.75rem;
+}
+.qty {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(var(--color-scrim), 0.4);
+  border-radius: 999px;
+}
+.qty button {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 1.125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.qty button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .qty button:not(:disabled):hover {
+    background: rgba(var(--color-scrim), 0.1);
+  }
+}
+.qty output {
+  min-width: 1.75rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.citem__price {
+  margin: 0;
+  text-align: right;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+.citem__price s {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--color-ink-muted);
+}
+
+/* Carrinho vazio */
+.cart__empty {
+  padding: var(--space-3) 0 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  color: var(--color-ink-muted);
+}
+.cart__empty p {
+  margin: 0;
+}
+.cart__empty-title {
+  margin-bottom: 0.25rem !important;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+/* Sugestões */
+.cart__suggest {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+}
+.cart__suggest-title {
+  margin: 0 0 var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cart__suggest-list {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sug {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border-radius: var(--radius);
+  background: rgba(251, 246, 241, 0.55);
+}
+.sug__photo {
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-sand);
+}
+.sug__photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sug__name {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sug__price {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+}
+.sug__price s {
+  color: var(--color-ink-muted);
+}
+.sug__add {
+  height: 36px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+@media (hover: hover) {
+  .sug__add:hover {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+}
+
+/* Rodapé da janela: preços e botões (fica parado embaixo) */
+.cart__foot {
+  display: grid;
+  gap: 0.75rem;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+  background: rgba(251, 246, 241, 0.6);
+}
+.cart__sum {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+.cart__sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.cart__sum dt {
+  color: var(--color-ink-muted);
+}
+.cart__sum dd {
+  margin: 0;
+}
+.cart__sum .is-discount dd {
+  color: #1b5239;
+}
+.cart__sum .is-total {
+  margin-top: 0.25rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(var(--color-scrim), 0.18);
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.cart__sum .is-total dt {
+  color: var(--color-ink);
+}
+.cart__installments {
+  margin: 0.375rem 0 0;
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--color-ink-muted);
+}
+.cart__error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #8a2d1f;
+}
+.cart__note {
+  margin: 0;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+}
+.cart__note:empty {
+  display: none;
+}
+.cart__continue {
+  padding: 0.375rem;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Janelas baixas: o rodapé do carrinho fica mais compacto, para sobrar espaço aos itens */
+@media (max-height: 760px) {
+  .cart__foot {
+    gap: 0.5rem;
+    padding-block: 0.75rem;
+  }
+  .cart__sum {
+    gap: 0.25rem;
+  }
+  .cart__foot .buy {
+    min-height: 48px;
+  }
+  .cart__installments {
+    margin-top: 0.25rem;
+  }
+}
+
+/* Janela de carrinho no celular: ocupa a tela toda */
+@media (max-width: 480px) {
+  .cart__head {
+    padding: var(--space-2) var(--space-2) var(--space-1);
+  }
+  .cart__body {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+  .cart__foot {
+    padding: var(--space-2);
   }
 }
 

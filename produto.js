@@ -2,7 +2,8 @@
    AURORA | produto.js
    A página de UM produto (produto.html?p=nome-do-produto).
    O endereço diz qual peça abrir; aqui procuramos essa peça na lista do produtos.js e
-   preenchemos a página: fotos, cor, tamanho, preço, frete, descrição, avaliações e sugestões.
+   preenchemos a página: foto, cor, tamanho, preço, frete, descrição, avaliações e sugestões.
+   O botão "Adicionar ao carrinho" usa o Cart do carrinho.js (carregado antes deste arquivo).
    Tudo é fictício (esboço). Está dentro de uma função só para os nomes daqui não se misturarem
    com os do script.js (que também roda nesta página: menu, rolagem suave e rodapé).
    ========================================================= */
@@ -22,7 +23,7 @@
   });
 
   /* ---------- Qual peça? Vem do endereço: produto.html?p=vestido-mare ---------- */
-  const productIndex = PRODUCTS.indexOf(findProduct(new URLSearchParams(location.search).get("p")));
+  const productIndex = PRODUCTS.indexOf(findProduct(slugify(new URLSearchParams(location.search).get("p") || "")));
   if (productIndex === -1) {
     $("[data-missing]").hidden = false;
     document.title = "Peça não encontrada | Aurora";
@@ -79,10 +80,8 @@
     ["Helena M.", 5, "Chegou rápido e bem embalado. Já uso a peça toda semana.", "há 2 meses"],
   ];
 
-  /* Um número "sorteado", mas sempre o mesmo para a mesma peça (vem das letras do nome).
-     Serve para inventar a quantidade de avaliações e quais tamanhos estão esgotados. */
-  const seed = [...name].reduce((hash, letter) => (hash * 31 + letter.charCodeAt(0)) >>> 0, 7);
-  const reviewCount = 120 + (seed % 680);
+  /* Quantidade de avaliações inventada (mas sempre a mesma para a mesma peça: veja nameSeed) */
+  const reviewCount = 120 + (nameSeed(name) % 680);
   const score = String(rating).replace(".", ",");
 
   /* ---------- Textos básicos ---------- */
@@ -116,124 +115,41 @@
   const full = old || price;
   $("[data-installments]").textContent = `ou ${money(full)} em até 6x de ${money(full / 6)} sem juros`;
 
-  /* ---------- Fotos ----------
-     Cada cor tem UMA foto de teste; para parecer uma galeria, cada miniatura mostra um "recorte"
-     (zoom) diferente dessa foto. Quando houver mais fotos de verdade, é só trocar esta lista
-     VIEWS por uma lista de arquivos. */
-  const VIEWS = [
-    { label: "Visão geral", zoom: 1, x: 50, y: 50 },
-    { label: "Detalhe do decote", zoom: 1.45, x: 50, y: 24 },
-    { label: "Detalhe do tecido", zoom: 1.45, x: 50, y: 60 },
-    { label: "Detalhe da barra", zoom: 1.45, x: 50, y: 95 },
-  ];
-  let colorIndex = photoIndex; /* começa na cor da foto do cartão da loja */
-  let viewIndex = 0;
-
-  const thumbsEl = $("[data-thumbs]");
+  /* ---------- Foto e cor ----------
+     Por enquanto cada peça tem UMA foto e UMA cor: a foto que você enviou (a mesma do cartão da
+     loja). A caixa da foto ganha a proporção da própria foto (--ratio), então ela aparece inteira,
+     sem cortes. Quando houver mais fotos ou cores de cada peça, é aqui que elas entram. */
+  const photo = PHOTOS[photoIndex];
   const mainImage = $("[data-main-image]");
-  const photoStyle = (photo, view) =>
-    `object-position:${photo.pos};transform-origin:${view.x}% ${view.y}%;transform:scale(${view.zoom})`;
+  mainImage.src = photo.src;
+  mainImage.width = photo.w;
+  mainImage.height = photo.h;
+  mainImage.alt = photo.alt;
+  $("[data-gallery]").style.setProperty("--ratio", (photo.w / photo.h).toFixed(4));
 
-  function paintThumbs() {
-    const photo = PHOTOS[colorIndex];
-    thumbsEl.innerHTML = VIEWS.map(
-      (view, i) => `
-      <li>
-        <button class="thumb" type="button" data-view="${i}" aria-label="${view.label}"${i === viewIndex ? ' aria-current="true"' : ""}>
-          <img src="${photo.src}" width="${photo.w}" height="${photo.h}" alt="" style="${photoStyle(photo, view)}">
-        </button>
-      </li>`,
-    ).join("");
-  }
-
-  /* Mostra a foto grande. Trocar de recorte desliza o zoom (transition no CSS); trocar de cor
-     faz a foto sumir um instante e voltar já com a nova. */
-  function paintMain() {
-    const photo = PHOTOS[colorIndex];
-    const view = VIEWS[viewIndex];
-    const apply = () => {
-      mainImage.src = photo.src;
-      mainImage.width = photo.w;
-      mainImage.height = photo.h;
-      mainImage.alt = `${photo.alt}. ${view.label}.`;
-      mainImage.style.cssText = photoStyle(photo, view);
-      mainImage.classList.remove("is-changing");
-    };
-    if (mainImage.getAttribute("src") === photo.src) {
-      apply();
-    } else if (!mainImage.getAttribute("src") || reducedMotion.matches) {
-      apply();
-    } else {
-      mainImage.classList.add("is-changing");
-      setTimeout(apply, 200);
-    }
-  }
-
-  function setView(next) {
-    viewIndex = (next + VIEWS.length) % VIEWS.length;
-    thumbsEl.querySelectorAll(".thumb").forEach((thumb, i) => {
-      if (i === viewIndex) thumb.setAttribute("aria-current", "true");
-      else thumb.removeAttribute("aria-current");
-    });
-    paintMain();
-  }
-
-  thumbsEl.addEventListener("click", (event) => {
-    const thumb = event.target.closest("[data-view]");
-    if (thumb) setView(Number(thumb.dataset.view));
-  });
-  $("[data-gallery-prev]").addEventListener("click", () => setView(viewIndex - 1));
-  $("[data-gallery-next]").addEventListener("click", () => setView(viewIndex + 1));
-
-  /* ---------- Cor: as miniaturas trocam as fotos ---------- */
-  const colorsEl = $("[data-colors]");
-  const colorNameEl = $("[data-color-name]");
-  const detailsEl = $("[data-details]");
-
-  colorsEl.innerHTML = PHOTOS.map(
-    (photo, i) => `
+  $("[data-color-name]").textContent = photo.color;
+  $("[data-colors]").innerHTML = `
     <li>
-      <button class="color" type="button" data-color="${i}" aria-label="Cor ${photo.color}">
+      <span class="color" aria-hidden="true">
         <img src="${photo.src}" width="${photo.w}" height="${photo.h}" alt="" style="object-position:${photo.pos}">
-      </button>
-    </li>`,
-  ).join("");
+      </span>
+    </li>`;
 
-  /* Lista "Ver mais detalhes": muda junto com a cor */
-  function paintDetails() {
-    const reference = `AUR-${String(productIndex + 1).padStart(3, "0")}`;
-    detailsEl.innerHTML = [
-      ...info.bullets,
-      `Cor: ${PHOTOS[colorIndex].color}`,
-      `Tecido: ${info.fabric}`,
-      `Cuidados: ${info.care}`,
-      `Referência: ${reference}`,
-    ]
-      .map((line) => `<li>${line}</li>`)
-      .join("");
-  }
-
-  function setColor(next) {
-    colorIndex = next;
-    colorNameEl.textContent = PHOTOS[colorIndex].color;
-    colorsEl.querySelectorAll(".color").forEach((button, i) => {
-      button.setAttribute("aria-pressed", String(i === colorIndex));
-    });
-    paintThumbs();
-    paintMain();
-    paintDetails();
-  }
-  colorsEl.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-color]");
-    if (button) setColor(Number(button.dataset.color));
-  });
-  setColor(colorIndex);
+  /* Lista "Ver mais detalhes do produto" */
+  const reference = `AUR-${String(productIndex + 1).padStart(3, "0")}`;
+  $("[data-details]").innerHTML = [
+    ...info.bullets,
+    `Cor: ${photo.color}`,
+    `Tecido: ${info.fabric}`,
+    `Cuidados: ${info.care}`,
+    `Referência: ${reference}`,
+  ]
+    .map((line) => `<li>${line}</li>`)
+    .join("");
 
   /* ---------- Tamanho ----------
      Botões de rádio (só um pode ficar marcado). Alguns tamanhos "esgotados" (inventados). */
-  const SIZES = ["PP", "P", "M", "G", "GG"];
-  const soldOut = new Set(SIZES.filter((size, i) => (seed + i * 3) % 5 === 0));
-  if (SIZES.length - soldOut.size < 3) soldOut.clear(); /* sempre sobram opções */
+  const soldOut = soldOutSizes(product); /* SIZES e soldOutSizes vêm do produtos.js */
 
   const sizesEl = $("[data-sizes]");
   const sizeError = $("[data-size-error]");
@@ -260,10 +176,9 @@
     if (event.target === sizesDialog) sizesDialog.close();
   });
 
-  /* ---------- Adicionar ao carrinho (esboço: o carrinho de verdade vem depois) ---------- */
+  /* ---------- Adicionar ao carrinho ----------
+     Precisa de um tamanho. Cart.add (carrinho.js) coloca a peça na lista e abre a janela do carrinho. */
   const addButton = $("[data-add]");
-  const addLabel = $("[data-add-label]");
-  let addTimer;
   addButton.addEventListener("click", () => {
     const chosen = sizesEl.querySelector("input:checked");
     if (!chosen) {
@@ -276,13 +191,7 @@
       if (box.top < 100 || box.bottom > window.innerHeight) smoothScrollTo(box.top + window.scrollY - 140);
       return;
     }
-    addLabel.textContent = `Adicionado: tamanho ${chosen.value} ✓`;
-    addButton.classList.add("is-done");
-    clearTimeout(addTimer);
-    addTimer = setTimeout(() => {
-      addLabel.textContent = "Adicionar ao carrinho";
-      addButton.classList.remove("is-done");
-    }, 2400);
+    Cart.add(slugify(name), chosen.value);
   });
 
   /* Favoritos (esboço: ainda não guarda em lugar nenhum) */
@@ -324,7 +233,7 @@
       return;
     }
     const days = 3 + (Number(digits[0]) % 4); /* de 3 a 6 dias úteis (inventado, depende do 1º número) */
-    const cost = price >= 400 ? "Frete grátis" : money(19.9);
+    const cost = price >= FREE_SHIPPING_FROM ? "Frete grátis" : money(SHIPPING_FEE);
     shipResult.textContent = `Entrega em ${days} a ${days + 2} dias úteis · ${cost} (simulação)`;
   });
 
